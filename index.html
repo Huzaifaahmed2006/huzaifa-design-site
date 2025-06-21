@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Huzaifa Ahmad | 3D Design Portfolio</title>
+    
+    <!-- Required Libraries -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/ScrollTrigger.min.js"></script>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Three.js library (Note: This library is included but not actively used in the current 3D background setup. If you implement 3D elements, it will be needed.) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <style>
+        /* Custom Fonts for Headings and Body */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap');
+
+        /* Custom Styles */
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: #0f172a; /* Slate 900 */
+            color: #f8fafc; /* Slate 50 */
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+            line-height: 1.75; /* Improved readability */
+            cursor: default; /* Reset cursor to default */
+            filter: none; /* Removed drop-shadow for the cursor */
+        }
+        
+        h1, h2, h3 {
+            font-family: 'Playfair Display', serif; /* Elegant heading font */
+            line-height: 1.15; /* Tighter line height for headings */
+        }
+
+        /* Three.js canvas styling (Placeholder, as particles.js handles the background currently) */
+        #three-js-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0; /* Below particles and content */
+            /* Prevents blocking mouse events on elements above */
+            pointer-events: none; 
+        }
+
+        /* Particles.js canvas styling */
+        #particles-js {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1; /* Placed directly behind content, effectively background */
+            opacity: 0.35; /* Subtle background */
+            /* Prevents blocking mouse events on elements above */
+            pointer-events: none; 
+        }
+
+        /* Portfolio card 3D effect */
+        .portfolio-card {
+            perspective: 1000px;
+            transform-style: preserve-3d;
+            transition: all 0.6s cubic-bezier(0.25, 0.8, 0.25, 1); /* Smoother transition */
+            box-shadow: 0 12px 30px rgba(0,0,0,0.35); /* More pronounced initial shadow */
+            border-radius: 12px; /* Consistent rounded corners */
+        }
+        
+        .portfolio-card:hover {
+            transform: translateY(-15px) rotateX(7deg); /* More lift and tilt */
+            box-shadow: 0 20px 45px rgba(0,0,0,0.5); /* Stronger shadow on hover */
+        }
+
+        .portfolio-card img {
+            transition: transform 0.7s cubic-bezier(0.23, 1, 0.32, 1); /* Slower, smoother image zoom */
+        }
+
+        .portfolio-card:hover img {
+            transform: scale(1.15); /* More zoom on hover */
+        }
+
+        .portfolio-overlay {
+            background: linear-gradient(to top, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.8)); /* Even darker overlay */
+            opacity: 0;
+            transition: opacity 0.6s ease; /* Slower overlay reveal */
+            border-radius: 12px; /* Match card border-radius */
+        }
+
+        .portfolio-card:hover .portfolio-overlay {
+            opacity: 1; /* Reveal overlay on hover */
+        }
+        
+        /* Gradient text */
+        .gradient-text {
+            background: linear-gradient(90deg, #f97316, #ef4444); /* Amber to Red gradient */
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        /* Scroll indicator bounce animation */
+        .scroll-indicator {
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); } /* Slightly more bounce */
+        }
+
+        /* Skill bar animation */
+        .skill-bar-inner {
+            width: 0%;
+            transition: width 1.8s ease-out; /* Slower, smoother fill */
+        }
+
+        /* Fade-in-up animation (for GSAP) */
+        .fade-in-up {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        /* General button styling */
+        .btn {
+            border-radius: 9999px; /* Pill shape */
+            font-weight: 600;
+            padding: 0.9rem 2.2rem;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #f97316, #ef4444);
+            color: #1a202c; /* Dark text for contrast */
+        }
+        .btn-primary:hover {
+            background: linear-gradient(90deg, #f5650b, #e53e3e);
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        .btn-secondary {
+            border: 2px solid #f97316;
+            color: #f97316;
+        }
+        .btn-secondary:hover {
+            background: linear-gradient(90deg, #f97316, #ef4444);
+            color: #1a202c;
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        /* Section titles */
+        .section-title {
+            position: relative;
+            display: inline-block;
+            font-size: 3.5rem; /* Larger titles */
+            font-weight: 700;
+            margin-bottom: 3.5rem;
+            padding-bottom: 1rem; /* More space for underline */
+            color: #f8fafc;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px; /* Wider underline */
+            height: 6px;
+            background: linear-gradient(90deg, #f97316, #ef4444);
+            border-radius: 3px;
+        }
+
+        /* Hero section specific styles */
+        .hero-section {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); /* Deeper gradient */
+            min-height: 100vh; /* Full viewport height */
+            padding-top: 80px; /* Account for fixed nav */
+            position: relative; /* Needed for scroll indicator absolute positioning */
+        }
+        .hero-heading {
+            font-size: 5.5rem;
+            text-shadow: 4px 4px 15px rgba(0,0,0,0.6);
+            /* Optimize for 3D transform */
+            will-change: transform; 
+        }
+        .hero-subtext {
+            font-size: 1.4rem;
+            /* Optimize for 3D transform */
+            will-change: transform; 
+        }
+        .hero-profile-image {
+            /* No floating animation here, it's handled by 3D transform now */
+        }
+        .hero-image-wrapper {
+            transform-style: preserve-3d; /* Needed for child elements if they were also transformed in 3D relative to this */
+            will-change: transform; /* Optimize for 3D transform */
+        }
+
+
+        /* Service card styles */
+        .service-card {
+            background: #1a202c; /* Darker card background */
+            border-radius: 12px;
+            padding: 2.5rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+        }
+        .service-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+            background: linear-gradient(135deg, #1a202c, #2d3748); /* Subtle gradient on hover */
+        }
+        .service-card i {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(45deg, #f97316, #ef4444); /* Gradient icons */
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            transition: all 0.3s ease;
+        }
+        .service-card:hover i {
+            transform: scale(1.1);
+        }
+
+        /* About section */
+        .about-image {
+            border-radius: 16px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+        }
+        .about-text {
+            color: #cbd5e1; /* Lighter gray for text */
+            font-size: 1.15rem;
+        }
+        .skill-bar-bg {
+            background: #4a5568; /* Darker background for skill bar track */
+        }
+        .skill-bar-inner {
+            background: linear-gradient(90deg, #f97316, #ef4444); /* Gradient fill */
+        }
+
+        /* Contact section */
+        .contact-info-card, .contact-form {
+            background: #1a202c; /* Dark background for contact elements */
+            border-radius: 12px;
+            padding: 3rem;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+        }
+        .contact-info-card i {
+            font-size: 2rem;
+            background: linear-gradient(45deg, #f97316, #ef4444);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .contact-info-card h3, .contact-form h3 {
+            color: #f97316; /* Amber heading */
+        }
+        .contact-form input, .contact-form textarea {
+            background: #2d3748; /* Slightly lighter input fields */
+            border: 1px solid #4a5568;
+            color: #f8fafc;
+            border-radius: 8px;
+            padding: 1rem 1.25rem;
+            font-size: 1.05rem;
+        }
+        .contact-form input:focus, .contact-form textarea:focus {
+            border-color: #f97316;
+            box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.5);
+        }
+        .contact-form ::placeholder {
+            color: #a0aec0;
+        }
+
+        /* Footer */
+        footer {
+            background: #0d121c; /* Even darker footer */
+            border-top: 1px solid #1a202c;
+            padding: 2.5rem 0;
+        }
+        footer a {
+            transition: all 0.3s ease;
+            color: #cbd5e1;
+        }
+        footer a:hover {
+            color: #f97316;
+            transform: translateY(-3px);
+        }
+        footer .fab, footer .fas {
+            font-size: 1.8rem;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 1024px) {
+            .hero-heading {
+                font-size: 4rem;
+            }
+            .section-title {
+                font-size: 3rem;
+            }
+        }
+        @media (max-width: 768px) {
+            .hero-section {
+                padding-top: 5rem;
+                padding-bottom: 3rem;
+            }
+            .hero-heading {
+                font-size: 3rem;
+            }
+            .hero-subtext {
+                font-size: 1.1rem;
+            }
+            .hero-profile-image {
+                width: 160px;
+                height: 160px;
+            }
+            .section-title {
+                font-size: 2.5rem;
+                margin-bottom: 2.5rem;
+            }
+            .service-card, .portfolio-card, .contact-info-card, .contact-form {
+                padding: 2rem;
+            }
+            .service-card i {
+                font-size: 3.5rem;
+            }
+            .service-card h3 {
+                font-size: 1.75rem;
+            }
+            .portfolio-overlay h3 {
+                font-size: 1.75rem;
+            }
+            .portfolio-overlay p {
+                font-size: 1rem;
+            }
+            .contact-info-card h3, .contact-form h3 {
+                font-size: 1.75rem;
+            }
+            .contact-info-card i {
+                font-size: 1.75rem;
+            }
+            footer .fab, footer .fas {
+                font-size: 1.5rem;
+            }
+        }
+
+        /* Modal specific styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1001;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        .modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background-color: #1a202c; /* Dark card background */
+            padding: 2.5rem;
+            border-radius: 12px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.5);
+            max-width: 600px;
+            width: 90%;
+            transform: translateY(-20px);
+            opacity: 0;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        .modal-overlay.show .modal-content {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid #2d3748;
+            padding-bottom: 1rem;
+        }
+
+        .modal-header h2 {
+            font-size: 1.75rem;
+            color: #f97316;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .modal-close-button {
+            background: none;
+            border: none;
+            color: #f8fafc;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+        .modal-close-button:hover {
+            color: #ef4444;
+        }
+
+        .modal-body input,
+        .modal-body textarea {
+            background: #2d3748;
+            border: 1px solid #4a5568;
+            color: #f8fafc;
+            border-radius: 8px;
+            padding: 1rem 1.25rem;
+            font-size: 1.05rem;
+            width: 100%;
+            margin-bottom: 1rem;
+        }
+        .modal-body input:focus,
+        .modal-body textarea:focus {
+            border-color: #f97316;
+            box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.5);
+        }
+        .modal-body ::placeholder {
+            color: #a0aec0;
+        }
+
+        .modal-body .btn {
+            width: auto; /* Override general btn width */
+            margin-top: 1rem;
+        }
+
+        #ai-draft-loading {
+            display: none;
+            color: #f97316;
+            text-align: center;
+            margin-top: 1rem;
+        }
+        
+        #form-submission-loading {
+            display: none;
+            color: #f97316;
+            text-align: center;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Particle.js Background -->
+    <div id="particles-js"></div>
+    
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 bg-gray-900/80 backdrop-blur-md py-4">
+        <div class="container mx-auto px-6 flex justify-between items-center">
+            <a href="#" class="text-2xl font-bold gradient-text">HuzaifaAhmad</a>
+            <div class="hidden md:flex space-x-8">
+                <a href="#work" class="text-white hover:text-amber-500 transition">Work</a>
+                <a href="#about" class="text-white hover:text-amber-500 transition">About</a>
+                <a href="#services" class="text-white hover:text-amber-500 transition">Services</a>
+                <a href="#contact" class="text-white hover:text-amber-500 transition">Contact</a>
+            </div>
+            <button class="md:hidden text-white mobile-menu-button">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="min-h-screen flex items-center pt-16">
+        <div class="container mx-auto px-6 flex flex-col md:flex-row items-center">
+            <div class="md:w-1/2 mb-16 md:mb-0">
+                <h1 class="text-5xl md:text-7xl font-bold mb-6 leading-tight">
+                    Hi, I'm <span class="gradient-text">Huzaifa Ahmad</span>
+                </h1>
+                <p class="text-xl text-gray-300 mb-10 max-w-lg">
+                    Professional Graphic Designer specializing in brand identities, packaging design, 
+                    and digital advertising that tells compelling visual stories.
+                </p>
+                <div class="flex flex-wrap gap-4">
+                    <a href="#work" class="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-gray-900 font-bold py-3 px-6 rounded-full transition-all">
+                        View My Work
+                    </a>
+                    <a href="#contact" class="border-2 border-amber-500 text-amber-500 hover:bg-amber-500 hover:text-gray-900 font-bold py-3 px-6 rounded-full transition-all">
+                        Hire Me
+                    </a>
+                </div>
+            </div>
+            <div class="md:w-1/2 flex justify-center">
+                <div class="relative">
+                    <img src="https://i.postimg.cc/63jWm50k/Bitmap-in-Untitled-1.png" 
+                         alt="Huzaifa Ahmad" 
+                         class="rounded-full w-64 h-64 md:w-80 md:h-80 object-cover border-4 border-amber-500 floating">
+                    <div class="absolute -bottom-0 -right-0 bg-amber-500 text-gray-900 font-bold py-1 px-4 rounded-full animate-pulse">
+                        Available for work
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Scroll Indicator -->
+        <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 scroll-indicator">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+            </svg>
+        </div>
+    </section>
+
+    <!-- Portfolio Section -->
+    <section id="work" class="py-20 relative">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-bold mb-4">My <span class="gradient-text">Portfolio</span></h2>
+                <p class="text-xl text-gray-300 max-w-2xl mx-auto">A selection of my best design projects across different industries</p>
+            </div>
+            
+            <!-- Portfolio Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Vision Craft -->
+                <div class="portfolio-card rounded-xl overflow-hidden shadow-2xl">
+                    <div class="relative h-80">
+                        <img src="https://i.postimg.cc/7PcN714k/unnamed.jpg" 
+                             alt="Vision Craft Logo" 
+                             class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent flex flex-col justify-end p-6">
+                            <h3 class="text-2xl font-bold text-white">Vision Craft</h3>
+                            <p class="text-gray-300">Logo Design</p>
+                            <div class="mt-4">
+                                <a href="#" class="flex items-center text-amber-500 hover:text-amber-400 font-medium">
+                                    View Project
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-1" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd" />
+                                    </svg>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Al-Abbas Foods -->
+                <div class="portfolio-card rounded-xl overflow-hidden shadow-2xl">
+                    <div class="relative h-80">
+                        <img src="https://i.postimg.cc/8c3wzMpT/ADF-1.jpg" 
+                             alt="Al-Abbas Foods Menu" 
+                             class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent flex flex-col justify-end p-6">
+                            <h3 class="text-2xl font-bold text-white">Al-Abbas Foods</h3>
+                            <p class="text-gray-300">Menu Design</p>
+                            <div class="mt-4">
+                                <a href="#" class="flex items-center text-amber-500 hover:text-amber-400 font-medium">
+                                    View Project
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-1" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd" />
+                                    </svg>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- K.POP Burger -->
+                <div class="portfolio-card rounded-xl overflow-hidden shadow-2xl">
+                    <div class="relative h-80">
+                        <img src="https://i.postimg.cc/sxSK11vS/460728937-122178658568224459-3254671954348722981-n.jpg" 
+                             alt="K.POP Burger Ad" 
+                             class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent flex flex-col justify-end p-6">
+                            <h3 class="text-2xl font-bold text-white">K.POP Burger</h3>
+                            <p class="text-gray-300">Advertisement</p>
+                            <div class="mt-4">
+                                <a href="#" class="flex items-center text-amber-500 hover:text-amber-400 font-medium">
+                                    View Project
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-1" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd" />
+                                    </svg>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Khayali Pulao -->
+                <div class="portfolio-card rounded-xl overflow-hidden shadow-2xl">
+                    <div class="relative h-80">
+                        <img src="https://i.postimg.cc/D03MzR5S/oia-sykl.jpg" 
+                             alt="Khayali Pulao" 
+                             class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent flex flex-col justify-end p-6">
+                            <h3 class="text-2xl font-bold text-white">Khayali Pulao</h3>
+                            <p class="text-gray-300">Food Branding</p>
+                            <div class="mt-4">
+                                <a href="#" class="flex items-center text-amber-500 hover:text-amber-400 font-medium">
+                                    View Project
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-1" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd" />
+                                    </svg>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Best Printers 1 -->
+                <div class="portfolio-card rounded-xl overflow-hidden shadow-2xl">
+                    <div class="relative h-80">
+                        <img src="https://i.postimg.cc/sXxD4jQZ/key-chanin.jpg" 
+                             alt="Best Printers" 
+                             class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent flex flex-col justify-end p-6">
+                            <h3 class="text-2xl font-bold text-white">Best Printers</h3>
+                            <p class="text-gray-300">Digital Marketing</p>
+                            <div class="mt-4">
+                                <a href="#" class="flex items-center text-amber-500 hover:text-amber-400 font-medium">
+                                    View Project
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-1" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd" />
+                                    </svg>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Profile Design -->
+                <div class="portfolio-card rounded-xl overflow-hidden shadow-2xl">
+                    <div class="relative h-80">
+                        <img src="https://i.postimg.cc/C1RnLH4t/Design-profie.jpg" 
+                             alt="Profile Design" 
+                             class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent flex flex-col justify-end p-6">
+                            <h3 class="text-2xl font-bold text-white">Profile Design</h3>
+                            <p class="text-gray-300">Advertisement Design</p>
+                            <div class="mt-4">
+                                <a href="#" class="flex items-center text-amber-500 hover:text-amber-400 font-medium">
+                                    View Project
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-1" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd" />
+                                    </svg>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ababeel Grammar School AGS -->
+                <div class="portfolio-card rounded-xl overflow-hidden shadow-2xl">
+                    <div class="relative h-80">
+                        <img src="https://i.postimg.cc/2S0Mxcjt/Logo.jpg" 
+                             alt="Ababeel Grammar School AGS Logo" 
+                             class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent flex flex-col justify-end p-6">
+                            <h3 class="text-2xl font-bold text-white">Ababeel Grammar School AGS</h3>
+                            <p class="text-gray-300">Logo Design</p>
+                            <div class="mt-4">
+                                <a href="#" class="flex items-center text-amber-500 hover:text-amber-400 font-medium">
+                                    View Project
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-1" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd" />
+                                    </svg>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-16">
+                <a href="https://www.facebook.com/share/19KEPq65wi/" target="_blank" class="border-2 border-amber-500 text-amber-500 hover:bg-amber-500 hover:text-gray-900 font-bold py-3 px-8 rounded-full transition-all">
+                    View All Projects
+                </a>
+            </div>
+        </div>
+    </section>
+    
+    <!-- About Section -->
+    <section id="about" class="py-20 bg-gray-900 bg-opacity-50">
+        <div class="container mx-auto px-6">
+            <div class="flex flex-col md:flex-row items-center">
+                <div class="md:w-1/2 mb-12 md:mb-0 md:pr-10">
+                    <h2 class="text-4xl md:text-5xl font-bold mb-6">About <span class="gradient-text">Me</span></h2>
+                    <p class="text-xl mb-6">
+                        I'm a passionate graphic designer with expertise in creating impactful visual identities. 
+                        My approach combines strategic thinking with artistic execution to deliver designs that 
+                        not only look beautiful but also serve their purpose effectively.
+                    </p>
+                    <p class="text-xl mb-8">
+                        With over 3 years of professional experience, I've helped numerous brands establish their 
+                        visual presence across various industries, from food & beverage to education and tech.
+                    </p>
+                    <div class="flex flex-wrap gap-4">
+                        <a href="#contact" class="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-gray-900 font-bold py-3 px-6 rounded-full transition-all">
+                            Let's Talk
+                        </a>
+                        <!-- The "Download CV" button has been removed as per your request. -->
+                    </div>
+                </div>
+                <div class="md:w-1/2 flex justify-center">
+                    <div class="bg-gray-800 p-8 rounded-xl shadow-2xl">
+                        <h3 class="text-2xl font-bold mb-6 text-amber-400">My Skills</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <div class="flex justify-between mb-2">
+                                    <span>Brand Identity</span>
+                                    <span>95%</span>
+                                </div>
+                                <div class="w-full bg-gray-700 rounded-full h-2">
+                                    <div class="bg-amber-500 h-2 rounded-full" style="width: 95%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-2">
+                                    <span>Print Design</span>
+                                    <span>94%</span>
+                                </div>
+                                <div class="w-full bg-gray-700 rounded-full h-2">
+                                    <div class="bg-amber-500 h-2 rounded-full" style="width: 94%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-2">
+                                    <span>Packaging Design</span>
+                                    <span>85%</span>
+                                </div>
+                                <div class="w-full bg-gray-700 rounded-full h-2">
+                                    <div class="bg-amber-500 h-2 rounded-full" style="width: 85%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-2">
+                                    <span>Digital Advertising</span>
+                                    <span>98%</span>
+                                </div>
+                                <div class="w-full bg-gray-700 rounded-full h-2">
+                                    <div class="bg-amber-500 h-2 rounded-full" style="width: 98%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Contact Section -->
+    <section id="contact" class="py-20">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-bold mb-4">Let's <span class="gradient-text">Connect</span></h2>
+                <p class="text-xl text-gray-300 max-w-2xl mx-auto">Have a project in mind or want to discuss potential collaborations? I'd love to hear from you.</p>
+            </div>
+            
+            <div class="max-w-4xl mx-auto grid md:grid-cols-2 gap-10 bg-gray-800 p-8 rounded-xl shadow-2xl">
+                <div>
+                    <h3 class="text-2xl font-bold mb-6 text-amber-400">Contact Information</h3>
+                    <div class="space-y-6">
+                        <div class="flex items-start">
+                            <div class="bg-amber-500 text-gray-900 p-3 rounded-full mr-4">
+                                <i class="fas fa-envelope text-xl"></i> <!-- Font Awesome Email Icon -->
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-lg">Email</h4>
+                                <a href="mailto:visioncraft051@gmail.com" class="hover:text-amber-400 transition">visioncraft051@gmail.com</a>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <div class="bg-amber-500 text-gray-900 p-3 rounded-full mr-4">
+                                <i class="fas fa-phone-alt text-xl"></i> <!-- Font Awesome Phone Icon -->
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-lg">Phone</h4>
+                                <a href="tel:+923101912756" class="hover:text-amber-400 transition">+92 310 1912756</a>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <div class="bg-amber-500 text-gray-900 p-3 rounded-full mr-4">
+                                <i class="fas fa-map-marker-alt text-xl"></i> <!-- Font Awesome Location Icon -->
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-lg">Location</h4>
+                                <p>Islamabad, Pakistan</p>
+                            </div>
+                        </div>
+                        <div class="flex space-x-4 pt-4">
+                            <a href="https://www.facebook.com/Visioncraft051/" target="_blank" class="bg-gray-700 hover:bg-gray-600 p-3 rounded-full transition-all">
+                                <i class="fab fa-facebook-f text-xl"></i> <!-- Font Awesome Facebook Icon -->
+                            </a>
+                            <a href="https://wa.me/923101912756" target="_blank" class="bg-gray-700 hover:bg-gray-600 p-3 rounded-full transition-all">
+                                <i class="fab fa-whatsapp text-xl"></i> <!-- Font Awesome WhatsApp Icon -->
+                            </a>
+                            <a href="https://www.instagram.com/graphicdesigner_huzaifa/" target="_blank" class="bg-gray-700 hover:bg-gray-600 p-3 rounded-full transition-all">
+                                <i class="fab fa-instagram text-xl"></i> <!-- Font Awesome Instagram Icon -->
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="text-2xl font-bold mb-6 text-amber-400">Send Me a Message</h3>
+                    <form id="contact-form" action="https://formspree.io/f/xpwrleea" method="POST" class="space-y-4">
+                        <div>
+                            <input type="text" name="name" placeholder="Your Name" class="w-full bg-gray-700 border border-gray-600 text-white rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition" required>
+                        </div>
+                        <div>
+                            <input type="email" name="_replyto" placeholder="Email Address" class="w-full bg-gray-700 border border-gray-600 text-white rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition" required>
+                        </div>
+                        <div>
+                            <input type="text" name="subject" id="contact-subject" placeholder="Subject" class="w-full bg-gray-700 border border-gray-600 text-white rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition" required>
+                        </div>
+                        <div>
+                            <textarea name="message" id="contact-message" placeholder="Your Message" rows="5" class="w-full bg-gray-700 border border-gray-600 text-white rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition" required></textarea>
+                        </div>
+                        <button type="button" id="open-ai-draft-modal" class="w-full border-2 border-amber-500 text-amber-500 hover:bg-amber-500 hover:text-gray-900 font-bold py-3 px-6 rounded-full transition-all mb-4">
+                            ✨ AI-Assisted Message Draft
+                        </button>
+                        <button type="submit" class="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-gray-900 font-bold py-3 px-6 rounded-full transition-all" id="submit-form-button">
+                            Send Message
+                        </button>
+                        <div id="form-submission-loading" class="text-center py-2" style="display: none;">
+                            <i class="fas fa-spinner fa-spin text-xl"></i> Sending...
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI Draft Modal -->
+    <div id="ai-draft-modal" class="fixed inset-0 bg-black bg-opacity-70 flex justify-center items-center z-[1000] opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="bg-gray-800 p-8 rounded-xl shadow-2xl max-w-xl w-11/12 transform translate-y-4 opacity: 0; transition: transform 0.3s ease, opacity 0.3s ease;">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl font-bold text-amber-400">✨ Draft Your Message with AI</h2>
+                <button class="text-gray-300 hover:text-white text-4xl leading-none" id="close-ai-draft-modal">&times;</button>
+            </div>
+            <input type="text" id="ai-business-type" placeholder="Your Business/Industry (e.g., Tech Startup, Fashion Brand)" class="w-full bg-gray-700 border border-gray-600 text-white rounded-lg px-4 py-3 mb-4 focus:outline-none focus:ring-2 focus:ring-amber-500" required>
+            <textarea id="ai-design-need" placeholder="Your Design Needs (e.g., Logo & Branding, Website Redesign, Packaging)" rows="3" class="w-full bg-gray-700 border border-gray-600 text-white rounded-lg px-4 py-3 mb-4 focus:outline-none focus:ring-2 focus:ring-amber-500" required></textarea>
+            <button type="button" id="generate-ai-draft" class="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-gray-900 font-bold py-3 px-6 rounded-full transition-all mb-4">
+                Generate Draft Message
+            </button>
+            <div id="ai-draft-loading" class="text-center py-2" style="display: none;">
+                <i class="fas fa-spinner fa-spin text-2xl text-amber-500"></i> Generating...
+            </div>
+            <textarea id="ai-generated-message" rows="8" class="w-full bg-gray-700 border border-gray-600 text-white rounded-lg px-4 py-3 mt-4 focus:outline-none focus:ring-2 focus:ring-amber-500" placeholder="Your AI-generated draft will appear here..." readonly></textarea>
+            <button type="button" id="use-ai-draft" class="w-full border-2 border-amber-500 text-amber-500 hover:bg-amber-500 hover:text-gray-900 font-bold py-3 px-6 rounded-full transition-all mt-4">
+                Use This Draft
+            </button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="py-10 bg-gray-900 bg-opacity-90 text-center text-gray-400">
+        <div class="container mx-auto px-6">
+            <p class="mb-4">&copy; 2025 Huzaifa Ahmad. All rights reserved.</p>
+            <div class="flex justify-center space-x-6">
+                <a href="https://www.facebook.com/Visioncraft051/" target="_blank" class="text-gray-400 hover:text-amber-500 transition">
+                    <i class="fab fa-facebook-f text-xl"></i> <!-- Font Awesome Facebook Icon -->
+                </a>
+                <a href="https://www.instagram.com/graphicdesigner_huzaifa/" target="_blank" class="text-gray-400 hover:text-amber-500 transition">
+                    <i class="fab fa-instagram text-xl"></i> <!-- Font Awesome Instagram Icon -->
+                </a>
+                <a href="https://wa.me/923101912756" target="_blank" class="text-gray-400 hover:text-amber-500 transition">
+                    <i class="fab fa-whatsapp text-xl"></i> <!-- Font Awesome WhatsApp Icon -->
+                </a>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- JavaScript for Interactions -->
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <script>
+        // Particle.js Configuration
+        particlesJS('particles-js', {
+            "particles": {
+                "number": { "value": 80, "density": { "enable": true, "value_area": 800 } },
+                "color": { "value": "#ffffff" },
+                "shape": { "type": "circle" },
+                "opacity": { "value": 0.5, "random": false, "anim": { "enable": false } },
+                "size": { "value": 3, "random": true, "anim": { "enable": false } },
+                "line_linked": { "enable": true, "distance": 150, "color": "#ffffff", "opacity": 0.4, "width": 1 },
+                "move": { "enable": true, "speed": 4, "direction": "none", "random": false, "straight": false, "out_mode": "out", "bounce": false },
+            },
+            "interactivity": {
+                "detect_on": "canvas",
+                "events": {
+                    "onhover": { "enable": true, "mode": "grab" },
+                    "onclick": { "enable": true, "mode": "push" },
+                    "resize": true
+                },
+                "modes": {
+                    "grab": { "distance": 140, "line_linked": { "opacity": 1 } },
+                    "bubble": { "distance": 400, "size": 40, "duration": 2, "opacity": 8, "speed": 3 },
+                    "repulse": { "distance": 200, "duration": 0.4 },
+                    "push": { "particles_nb": 4 },
+                    "remove": { "particles_nb": 2 }
+                }
+            },
+            "retina_detect": true
+        });
+
+        // Mobile Menu Toggle (Currently not implemented with a mobile menu structure in HTML)
+        // document.querySelector('.mobile-menu-button').addEventListener('click', function() {
+        //     document.getElementById('mobile-menu').classList.toggle('hidden');
+        // });
+
+        // Smooth Scrolling for Navigation Links
+        document.querySelectorAll('nav a').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    targetElement.scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                }
+                // Close mobile menu after clicking a link (if mobile menu was active)
+                // if (!document.getElementById('mobile-menu').classList.contains('hidden')) {
+                //     document.getElementById('mobile-menu').classList.add('hidden');
+                // }
+            });
+        });
+
+        // Animate skill bars on scroll
+        gsap.registerPlugin(ScrollTrigger);
+
+        document.querySelectorAll('.skill-bar-inner').forEach(bar => {
+            gsap.to(bar, {
+                width: bar.dataset.width,
+                duration: 1.5,
+                ease: "power2.out",
+                scrollTrigger: {
+                    trigger: bar,
+                    start: "top 80%", // When the top of the bar hits 80% of the viewport
+                    toggleActions: "play none none none"
+                }
+            });
+        });
+
+        // Formspree Integration for Contact Form
+        const contactForm = document.getElementById('contact-form');
+        const formSubmissionLoading = document.getElementById('form-submission-loading');
+        const submitFormButton = document.getElementById('submit-form-button');
+
+        contactForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            formSubmissionLoading.style.display = 'block'; // Show loading indicator
+            submitFormButton.disabled = true; // Disable button
+
+            const formData = new FormData(contactForm);
+
+            try {
+                const response = await fetch(contactForm.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    // Removed the message box call as per your request
+                    contactForm.reset(); // Clear the form
+                } else {
+                    const data = await response.json();
+                    if (data.errors) {
+                        console.error('Form submission errors:', data.errors.map(error => error.message).join(", "));
+                    } else {
+                        console.error('Oops! There was an error submitting your form.');
+                    }
+                }
+            } catch (error) {
+                console.error('Error submitting form:', error);
+            } finally {
+                formSubmissionLoading.style.display = 'none'; // Hide loading indicator
+                submitFormButton.disabled = false; // Re-enable button
+            }
+        });
+
+        // AI Draft Modal Logic
+        const aiDraftModal = document.getElementById('ai-draft-modal');
+        const openAiDraftButton = document.getElementById('open-ai-draft-modal');
+        const closeAiDraftButton = document.getElementById('close-ai-draft-modal');
+        const generateAiDraftButton = document.getElementById('generate-ai-draft');
+        const useAiDraftButton = document.getElementById('use-ai-draft');
+        const aiBusinessTypeInput = document.getElementById('ai-business-type');
+        const aiDesignNeedTextarea = document.getElementById('ai-design-need');
+        const aiGeneratedMessageTextarea = document.getElementById('ai-generated-message');
+        const aiDraftLoading = document.getElementById('ai-draft-loading');
+        const contactMessageTextarea = document.getElementById('contact-message');
+        const contactSubjectInput = document.getElementById('contact-subject');
+
+        openAiDraftButton.addEventListener('click', () => {
+            aiDraftModal.classList.add('show'); // Use 'show' class for opacity/visibility
+            aiDraftModal.querySelector('.modal-content').classList.add('show'); // Use 'show' class for transform/opacity
+        });
+
+        closeAiDraftButton.addEventListener('click', () => {
+            aiDraftModal.classList.remove('show');
+            aiDraftModal.querySelector('.modal-content').classList.remove('show');
+            aiBusinessTypeInput.value = '';
+            aiDesignNeedTextarea.value = '';
+            aiGeneratedMessageTextarea.value = '';
+        });
+
+        generateAiDraftButton.addEventListener('click', async () => {
+            const businessType = aiBusinessTypeInput.value;
+            const designNeed = aiDesignNeedTextarea.value;
+
+            if (!businessType || !designNeed) {
+                console.error('Please fill in both fields to generate a draft.'); // Changed from showMessageBox
+                return;
+            }
+
+            aiDraftLoading.style.display = 'block';
+            aiGeneratedMessageTextarea.value = '';
+
+            const prompt = `Draft a professional email message for a graphic designer. The client's business/industry is "${businessType}" and their design need is "${designNeed}". The email should be polite, concise, and clearly state the client's interest in collaborating, asking about availability and next steps. Suggest a subject line.`;
+
+            let chatHistory = [];
+            chatHistory.push({ role: "user", parts: [{ text: prompt }] });
+            const payload = { contents: chatHistory };
+            const apiKey = ""; 
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`;
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+                
+                if (result.candidates && result.candidates.length > 0 &&
+                    result.candidates[0].content && result.candidates[0].content.parts &&
+                    result.candidates[0].content.parts.length > 0) {
+                    const text = result.candidates[0].content.parts[0].text;
+                    
+                    const subjectMatch = text.match(/Subject:\s*(.*)\n/i);
+                    const generatedSubject = subjectMatch ? subjectMatch[1].trim() : 'Design Collaboration Inquiry';
+                    const generatedMessage = text.replace(/Subject:.*\n/, '').trim();
+
+                    aiGeneratedMessageTextarea.value = generatedMessage;
+                    aiGeneratedMessageTextarea.dataset.generatedSubject = generatedSubject;
+                } else {
+                    console.error('Failed to generate draft. Please try again.'); // Changed from showMessageBox
+                }
+            } catch (error) {
+                console.error('Error calling Gemini API:', error);
+            } finally {
+                aiDraftLoading.style.display = 'none';
+            }
+        });
+
+        useAiDraftButton.addEventListener('click', () => {
+            const generatedMessage = aiGeneratedMessageTextarea.value;
+            const generatedSubject = aiGeneratedMessageTextarea.dataset.generatedSubject || '';
+
+            if (generatedMessage) {
+                contactMessageTextarea.value = generatedMessage;
+                contactSubjectInput.value = generatedSubject;
+                aiDraftModal.classList.remove('show');
+                aiDraftModal.querySelector('.modal-content').classList.remove('show');
+                console.log('Draft copied to form!'); // Changed from showMessageBox
+            } else {
+                console.error('No draft to use. Please generate one first.'); // Changed from showMessageBox
+            }
+        });
+    </script>
+</body>
+</html>
+\
