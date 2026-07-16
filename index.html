@@ -4,748 +4,1044 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Huzaifa Ahmad | 3D Design Portfolio</title>
-    
-    <!-- Required Libraries -->
+
+    <!-- Libraries -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/ScrollTrigger.min.js"></script>
-    <!-- Font Awesome for icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Three.js library (Note: This library is included but not actively used in the current 3D background setup. If you implement 3D elements, it will be needed.) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    
-    <style>
-        /* Custom Fonts for Headings and Body */
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap');
 
-        /* Custom Styles */
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@600;700;800&display=swap');
+
+        /* ===== RESET & BASE ===== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 80px;
+        }
+
         body {
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
-            background: #0f172a; /* Slate 900 */
-            color: #f8fafc; /* Slate 50 */
+            background: #0b1121;
+            color: #f1f5f9;
             overflow-x: hidden;
-            scroll-behavior: smooth;
-            line-height: 1.75; /* Improved readability */
-            cursor: default; /* Reset cursor to default */
-            filter: none; /* Removed drop-shadow for the cursor */
-        }
-        
-        h1, h2, h3 {
-            font-family: 'Playfair Display', serif; /* Elegant heading font */
-            line-height: 1.15; /* Tighter line height for headings */
+            line-height: 1.7;
         }
 
-        /* Three.js canvas styling (Placeholder, as particles.js handles the background currently) */
-        #three-js-canvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 0; /* Below particles and content */
-            /* Prevents blocking mouse events on elements above */
-            pointer-events: none; 
+        h1, h2, h3, h4 {
+            font-family: 'Playfair Display', serif;
+            line-height: 1.15;
         }
 
-        /* Particles.js canvas styling */
+        /* ===== PARTICLES ===== */
         #particles-js {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: -1; /* Placed directly behind content, effectively background */
-            opacity: 0.35; /* Subtle background */
-            /* Prevents blocking mouse events on elements above */
-            pointer-events: none; 
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.5;
         }
 
-        /* Portfolio card 3D effect */
-        .portfolio-card {
-            perspective: 1000px;
-            transform-style: preserve-3d;
-            transition: all 0.6s cubic-bezier(0.25, 0.8, 0.25, 1); /* Smoother transition */
-            box-shadow: 0 12px 30px rgba(0,0,0,0.35); /* More pronounced initial shadow */
-            border-radius: 12px; /* Consistent rounded corners */
-        }
-        
-        .portfolio-card:hover {
-            transform: translateY(-15px) rotateX(7deg); /* More lift and tilt */
-            box-shadow: 0 20px 45px rgba(0,0,0,0.5); /* Stronger shadow on hover */
+        /* ===== SCROLLBAR ===== */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0b1121; }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #f97316, #ef4444);
+            border-radius: 4px;
         }
 
-        .portfolio-card img {
-            transition: transform 0.7s cubic-bezier(0.23, 1, 0.32, 1); /* Slower, smoother image zoom */
-        }
-
-        .portfolio-card:hover img {
-            transform: scale(1.15); /* More zoom on hover */
-        }
-
-        .portfolio-overlay {
-            background: linear-gradient(to top, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.8)); /* Even darker overlay */
-            opacity: 0;
-            transition: opacity 0.6s ease; /* Slower overlay reveal */
-            border-radius: 12px; /* Match card border-radius */
-        }
-
-        .portfolio-card:hover .portfolio-overlay {
-            opacity: 1; /* Reveal overlay on hover */
-        }
-        
-        /* Gradient text */
+        /* ===== UTILITY ===== */
         .gradient-text {
-            background: linear-gradient(90deg, #f97316, #ef4444); /* Amber to Red gradient */
+            background: linear-gradient(135deg, #f97316, #ef4444, #ec4899);
             -webkit-background-clip: text;
             background-clip: text;
             color: transparent;
         }
-        
-        /* Scroll indicator bounce animation */
-        .scroll-indicator {
-            animation: bounce 2s infinite;
-        }
-        
-        @keyframes bounce {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-12px); } /* Slightly more bounce */
+
+        .gradient-text-2 {
+            background: linear-gradient(135deg, #f97316, #eab308);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
         }
 
-        /* Skill bar animation */
-        .skill-bar-inner {
-            width: 0%;
-            transition: width 1.8s ease-out; /* Slower, smoother fill */
-        }
-
-        /* Fade-in-up animation (for GSAP) */
-        .fade-in-up {
-            opacity: 0;
-            transform: translateY(20px);
-        }
-
-        /* General button styling */
-        .btn {
-            border-radius: 9999px; /* Pill shape */
-            font-weight: 600;
-            padding: 0.9rem 2.2rem;
-            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            box-shadow: 0 6px 15px rgba(0,0,0,0.2);
-        }
-
-        .btn-primary {
-            background: linear-gradient(90deg, #f97316, #ef4444);
-            color: #1a202c; /* Dark text for contrast */
-        }
-        .btn-primary:hover {
-            background: linear-gradient(90deg, #f5650b, #e53e3e);
-            transform: translateY(-5px) scale(1.02);
-            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
-        }
-
-        .btn-secondary {
-            border: 2px solid #f97316;
-            color: #f97316;
-        }
-        .btn-secondary:hover {
-            background: linear-gradient(90deg, #f97316, #ef4444);
-            color: #1a202c;
-            transform: translateY(-5px) scale(1.02);
-            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
-        }
-
-        /* Section titles */
-        .section-title {
+        .gradient-border {
             position: relative;
-            display: inline-block;
-            font-size: 3.5rem; /* Larger titles */
-            font-weight: 700;
-            margin-bottom: 3.5rem;
-            padding-bottom: 1rem; /* More space for underline */
-            color: #f8fafc;
+            border-radius: 16px;
+            background: #111827;
         }
-
-        .section-title::after {
+        .gradient-border::before {
             content: '';
             position: absolute;
-            bottom: 0;
+            inset: -2px;
+            border-radius: 17px;
+            background: linear-gradient(135deg, #f97316, #ef4444, #ec4899);
+            z-index: -1;
+            opacity: 0.5;
+            transition: opacity 0.4s ease;
+        }
+        .gradient-border:hover::before {
+            opacity: 1;
+        }
+
+        .glow {
+            box-shadow: 0 0 30px rgba(249, 115, 22, 0.15), 0 0 60px rgba(239, 68, 68, 0.08);
+        }
+
+        .glow-hover:hover {
+            box-shadow: 0 0 40px rgba(249, 115, 22, 0.25), 0 0 80px rgba(239, 68, 68, 0.12);
+        }
+
+        .floating {
+            animation: float 4s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+
+        /* ===== NAVIGATION ===== */
+        .navbar {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 1000;
+            padding: 1rem 0;
+            transition: all 0.4s ease;
+        }
+        .navbar.scrolled {
+            background: rgba(11, 17, 33, 0.92);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(249, 115, 22, 0.1);
+            padding: 0.6rem 0;
+        }
+        .nav-link {
+            position: relative;
+            color: #94a3b8;
+            font-weight: 500;
+            transition: color 0.3s ease;
+            padding: 0.25rem 0;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #f97316, #ef4444);
+            transition: width 0.3s ease;
+            border-radius: 1px;
+        }
+        .nav-link:hover { color: #f97316; }
+        .nav-link:hover::after { width: 100%; }
+        .nav-link.active { color: #f97316; }
+        .nav-link.active::after { width: 100%; }
+
+        /* Mobile Menu */
+        .mobile-menu {
+            position: fixed;
+            top: 0; right: -100%;
+            width: 75%;
+            max-width: 320px;
+            height: 100vh;
+            background: rgba(11, 17, 33, 0.98);
+            backdrop-filter: blur(20px);
+            border-left: 1px solid rgba(249, 115, 22, 0.15);
+            padding: 6rem 2rem 2rem;
+            transition: right 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            z-index: 999;
+        }
+        .mobile-menu.open { right: 0; }
+        .mobile-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 998;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+        .mobile-overlay.open {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        /* ===== HERO ===== */
+        .hero-section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding-top: 5rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(249,115,22,0.08), transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        .hero-section::after {
+            content: '';
+            position: absolute;
+            bottom: -30%;
+            left: -10%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(239,68,68,0.06), transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .hero-image-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+        .hero-image-wrapper::before {
+            content: '';
+            position: absolute;
+            inset: -6px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f97316, #ef4444, #ec4899);
+            z-index: -1;
+            animation: spin-gradient 6s linear infinite;
+        }
+        @keyframes spin-gradient {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .hero-image-wrapper::after {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: 50%;
+            background: #0b1121;
+            z-index: -1;
+        }
+
+        .status-badge {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background: linear-gradient(135deg, #059669, #10b981);
+            color: white;
+            padding: 0.4rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            box-shadow: 0 4px 15px rgba(5,150,105,0.3);
+            animation: pulse-dot 2s ease-in-out infinite;
+        }
+        .status-badge .dot {
+            width: 8px; height: 8px;
+            background: white;
+            border-radius: 50%;
+        }
+        @keyframes pulse-dot {
+            0%, 100% { box-shadow: 0 4px 15px rgba(5,150,105,0.3); }
+            50% { box-shadow: 0 4px 25px rgba(5,150,105,0.6); }
+        }
+
+        /* Scroll Indicator */
+        .scroll-indicator {
+            position: absolute;
+            bottom: 2rem;
             left: 50%;
             transform: translateX(-50%);
-            width: 120px; /* Wider underline */
-            height: 6px;
-            background: linear-gradient(90deg, #f97316, #ef4444);
-            border-radius: 3px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            color: #f97316;
+            font-size: 0.75rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            animation: fade-in-out 2s ease-in-out infinite;
         }
-
-        /* Hero section specific styles */
-        .hero-section {
-            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); /* Deeper gradient */
-            min-height: 100vh; /* Full viewport height */
-            padding-top: 80px; /* Account for fixed nav */
-            position: relative; /* Needed for scroll indicator absolute positioning */
-        }
-        .hero-heading {
-            font-size: 5.5rem;
-            text-shadow: 4px 4px 15px rgba(0,0,0,0.6);
-            /* Optimize for 3D transform */
-            will-change: transform; 
-        }
-        .hero-subtext {
-            font-size: 1.4rem;
-            /* Optimize for 3D transform */
-            will-change: transform; 
-        }
-        .hero-profile-image {
-            /* No floating animation here, it's handled by 3D transform now */
-        }
-        .hero-image-wrapper {
-            transform-style: preserve-3d; /* Needed for child elements if they were also transformed in 3D relative to this */
-            will-change: transform; /* Optimize for 3D transform */
-        }
-
-
-        /* Service card styles */
-        .service-card {
-            background: #1a202c; /* Darker card background */
+        .scroll-indicator .mouse {
+            width: 24px; height: 38px;
+            border: 2px solid rgba(249,115,22,0.5);
             border-radius: 12px;
-            padding: 2.5rem;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
-            transition: all 0.3s ease;
+            position: relative;
         }
-        .service-card:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 12px 30px rgba(0,0,0,0.4);
-            background: linear-gradient(135deg, #1a202c, #2d3748); /* Subtle gradient on hover */
+        .scroll-indicator .mouse::after {
+            content: '';
+            position: absolute;
+            top: 6px; left: 50%;
+            transform: translateX(-50%);
+            width: 3px; height: 8px;
+            background: #f97316;
+            border-radius: 2px;
+            animation: scroll-mouse 2s ease-in-out infinite;
         }
-        .service-card i {
-            font-size: 4rem;
-            margin-bottom: 1.5rem;
-            background: linear-gradient(45deg, #f97316, #ef4444); /* Gradient icons */
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-            transition: all 0.3s ease;
+        @keyframes scroll-mouse {
+            0% { transform: translateX(-50%) translateY(0); opacity: 1; }
+            100% { transform: translateX(-50%) translateY(16px); opacity: 0; }
         }
-        .service-card:hover i {
+        @keyframes fade-in-out {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        /* ===== SECTION TITLE ===== */
+        .section-title {
+            font-size: clamp(2.2rem, 5vw, 3.5rem);
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+        .section-subtitle {
+            color: #64748b;
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto 3rem;
+            text-align: center;
+        }
+
+        /* ===== PORTFOLIO CARDS ===== */
+        .portfolio-card {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            background: #111827;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            cursor: pointer;
+            transform: translateY(0);
+        }
+        .portfolio-card:hover {
+            transform: translateY(-12px);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+        .portfolio-card .card-img {
+            width: 100%;
+            height: 320px;
+            object-fit: cover;
+            transition: transform 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .portfolio-card:hover .card-img {
             transform: scale(1.1);
         }
+        .portfolio-card .card-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top,
+                rgba(0,0,0,0.95) 0%,
+                rgba(0,0,0,0.6) 40%,
+                transparent 70%);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 1.5rem;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        .portfolio-card:hover .card-overlay {
+            opacity: 1;
+        }
+        .portfolio-card .card-tag {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #f97316, #ef4444);
+            color: #fff;
+            margin-bottom: 0.75rem;
+            align-self: flex-start;
+        }
 
-        /* About section */
-        .about-image {
+        /* ===== SERVICES ===== */
+        .service-card {
+            position: relative;
+            background: linear-gradient(135deg, #111827, #1a2332);
+            border: 1px solid rgba(249,115,22,0.08);
             border-radius: 16px;
-            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+            padding: 2.5rem 2rem;
+            transition: all 0.4s ease;
+            overflow: hidden;
         }
-        .about-text {
-            color: #cbd5e1; /* Lighter gray for text */
-            font-size: 1.15rem;
+        .service-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 3px;
+            background: linear-gradient(90deg, #f97316, #ef4444, #ec4899);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.5s ease;
         }
-        .skill-bar-bg {
-            background: #4a5568; /* Darker background for skill bar track */
+        .service-card:hover::before {
+            transform: scaleX(1);
         }
-        .skill-bar-inner {
-            background: linear-gradient(90deg, #f97316, #ef4444); /* Gradient fill */
+        .service-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(249,115,22,0.25);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+        .service-card .icon-box {
+            width: 60px; height: 60px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            background: linear-gradient(135deg, rgba(249,115,22,0.15), rgba(239,68,68,0.1));
+            color: #f97316;
+            margin-bottom: 1.5rem;
+            transition: all 0.4s ease;
+        }
+        .service-card:hover .icon-box {
+            background: linear-gradient(135deg, #f97316, #ef4444);
+            color: #fff;
+            transform: scale(1.1) rotate(-5deg);
         }
 
-        /* Contact section */
-        .contact-info-card, .contact-form {
-            background: #1a202c; /* Dark background for contact elements */
-            border-radius: 12px;
-            padding: 3rem;
-            box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+        /* ===== ABOUT SKILLS ===== */
+        .skill-item {
+            margin-bottom: 1.25rem;
         }
-        .contact-info-card i {
-            font-size: 2rem;
-            background: linear-gradient(45deg, #f97316, #ef4444);
+        .skill-item .skill-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.4rem;
+            font-size: 0.9rem;
+        }
+        .skill-item .skill-header span:last-child {
+            color: #f97316;
+            font-weight: 600;
+        }
+        .skill-track {
+            width: 100%;
+            height: 6px;
+            background: #1e293b;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .skill-bar {
+            height: 100%;
+            border-radius: 3px;
+            background: linear-gradient(90deg, #f97316, #ef4444);
+            width: 0%;
+            transition: width 1.8s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        /* ===== STATS ===== */
+        .stat-card {
+            text-align: center;
+            padding: 1.5rem;
+            border-radius: 12px;
+            background: rgba(17, 24, 39, 0.5);
+            border: 1px solid rgba(249,115,22,0.08);
+            transition: all 0.4s ease;
+        }
+        .stat-card:hover {
+            border-color: rgba(249,115,22,0.25);
+            background: rgba(17, 24, 39, 0.8);
+            transform: translateY(-4px);
+        }
+        .stat-card .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #f97316, #ef4444);
             -webkit-background-clip: text;
             background-clip: text;
             color: transparent;
-        }
-        .contact-info-card h3, .contact-form h3 {
-            color: #f97316; /* Amber heading */
-        }
-        .contact-form input, .contact-form textarea {
-            background: #2d3748; /* Slightly lighter input fields */
-            border: 1px solid #4a5568;
-            color: #f8fafc;
-            border-radius: 8px;
-            padding: 1rem 1.25rem;
-            font-size: 1.05rem;
-        }
-        .contact-form input:focus, .contact-form textarea:focus {
-            border-color: #f97316;
-            box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.5);
-        }
-        .contact-form ::placeholder {
-            color: #a0aec0;
+            font-family: 'Inter', sans-serif;
         }
 
-        /* Footer */
-        footer {
-            background: #0d121c; /* Even darker footer */
-            border-top: 1px solid #1a202c;
-            padding: 2.5rem 0;
+        /* ===== CONTACT ===== */
+        .contact-card {
+            background: linear-gradient(135deg, #111827, #1a2332);
+            border: 1px solid rgba(249,115,22,0.08);
+            border-radius: 16px;
+            padding: 2.5rem;
+            transition: all 0.4s ease;
         }
-        footer a {
+        .contact-card:hover {
+            border-color: rgba(249,115,22,0.2);
+        }
+
+        .contact-form input,
+        .contact-form textarea {
+            width: 100%;
+            background: #0f1729;
+            border: 1px solid #1e293b;
+            color: #f1f5f9;
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            font-size: 1rem;
             transition: all 0.3s ease;
-            color: #cbd5e1;
+            outline: none;
         }
-        footer a:hover {
+        .contact-form input:focus,
+        .contact-form textarea:focus {
+            border-color: #f97316;
+            box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15);
+        }
+        .contact-form input::placeholder,
+        .contact-form textarea::placeholder {
+            color: #475569;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.85rem 2rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            border: none;
+            text-decoration: none;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #f97316, #ef4444);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(249,115,22,0.3);
+        }
+        .btn-primary:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 30px rgba(249,115,22,0.4);
+        }
+        .btn-secondary {
+            border: 2px solid rgba(249,115,22,0.4);
+            color: #f97316;
+            background: transparent;
+        }
+        .btn-secondary:hover {
+            border-color: #f97316;
+            background: rgba(249,115,22,0.1);
+            transform: translateY(-3px);
+        }
+        .btn-outline-light {
+            border: 1px solid rgba(255,255,255,0.15);
+            color: #f1f5f9;
+            background: transparent;
+        }
+        .btn-outline-light:hover {
+            border-color: #f97316;
             color: #f97316;
             transform: translateY(-3px);
         }
-        footer .fab, footer .fas {
-            font-size: 1.8rem;
-        }
 
-        /* Responsive adjustments */
-        @media (max-width: 1024px) {
-            .hero-heading {
-                font-size: 4rem;
-            }
-            .section-title {
-                font-size: 3rem;
-            }
-        }
-        @media (max-width: 768px) {
-            .hero-section {
-                padding-top: 5rem;
-                padding-bottom: 3rem;
-            }
-            .hero-heading {
-                font-size: 3rem;
-            }
-            .hero-subtext {
-                font-size: 1.1rem;
-            }
-            .hero-profile-image {
-                width: 160px;
-                height: 160px;
-            }
-            .section-title {
-                font-size: 2.5rem;
-                margin-bottom: 2.5rem;
-            }
-            .service-card, .portfolio-card, .contact-info-card, .contact-form {
-                padding: 2rem;
-            }
-            .service-card i {
-                font-size: 3.5rem;
-            }
-            .service-card h3 {
-                font-size: 1.75rem;
-            }
-            .portfolio-overlay h3 {
-                font-size: 1.75rem;
-            }
-            .portfolio-overlay p {
-                font-size: 1rem;
-            }
-            .contact-info-card h3, .contact-form h3 {
-                font-size: 1.75rem;
-            }
-            .contact-info-card i {
-                font-size: 1.75rem;
-            }
-            footer .fab, footer .fas {
-                font-size: 1.5rem;
-            }
-        }
-
-        /* Modal specific styles */
+        /* ===== AI DRAFT MODAL ===== */
         .modal-overlay {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0, 0, 0, 0.7);
+            inset: 0;
+            background: rgba(0,0,0,0.75);
+            backdrop-filter: blur(8px);
+            z-index: 2000;
             display: flex;
-            justify-content: center;
             align-items: center;
-            z-index: 1001;
+            justify-content: center;
+            padding: 1rem;
             opacity: 0;
             visibility: hidden;
-            transition: opacity 0.3s ease, visibility 0.3s ease;
+            transition: all 0.4s ease;
         }
-
         .modal-overlay.show {
             opacity: 1;
             visibility: visible;
         }
-
-        .modal-content {
-            background-color: #1a202c; /* Dark card background */
-            padding: 2.5rem;
-            border-radius: 12px;
-            box-shadow: 0 15px 30px rgba(0,0,0,0.5);
-            max-width: 600px;
-            width: 90%;
-            transform: translateY(-20px);
-            opacity: 0;
-            transition: transform 0.3s ease, opacity 0.3s ease;
+        .modal-box {
+            width: 100%;
+            max-width: 560px;
+            background: linear-gradient(135deg, #111827, #1a2332);
+            border: 1px solid rgba(249,115,22,0.15);
+            border-radius: 20px;
+            padding: 2rem;
+            transform: scale(0.9) translateY(20px);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-overlay.show .modal-box {
+            transform: scale(1) translateY(0);
+        }
+        .modal-box input,
+        .modal-box textarea {
+            width: 100%;
+            background: #0f1729;
+            border: 1px solid #1e293b;
+            color: #f1f5f9;
+            border-radius: 10px;
+            padding: 0.85rem 1rem;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+        .modal-box input:focus,
+        .modal-box textarea:focus {
+            border-color: #f97316;
+            box-shadow: 0 0 0 3px rgba(249,115,22,0.12);
         }
 
-        .modal-overlay.show .modal-content {
+        /* ===== FOOTER ===== */
+        .footer-link {
+            color: #64748b;
+            transition: all 0.3s ease;
+            font-size: 1.3rem;
+        }
+        .footer-link:hover {
+            color: #f97316;
+            transform: translateY(-3px);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1024px) {
+            .hero-section .hero-img { width: 220px; height: 220px; }
+        }
+        @media (max-width: 768px) {
+            .hero-section {
+                padding-top: 4rem;
+                min-height: auto;
+                padding-bottom: 4rem;
+            }
+            .hero-section .hero-img { width: 180px; height: 180px; }
+            .section-subtitle { font-size: 1rem; }
+            .modal-box { padding: 1.5rem; }
+            .contact-card { padding: 1.5rem; }
+            .service-card { padding: 1.75rem; }
+            .portfolio-card .card-img { height: 240px; }
+            .navbar.scrolled { padding: 0.5rem 0; }
+        }
+        @media (max-width: 480px) {
+            .hero-section .hero-img { width: 150px; height: 150px; }
+        }
+
+        /* ===== LOADING SPINNER ===== */
+        .spinner {
+            display: inline-block;
+            width: 20px; height: 20px;
+            border: 2px solid rgba(249,115,22,0.2);
+            border-top-color: #f97316;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            background: #111827;
+            border: 1px solid rgba(249,115,22,0.2);
+            color: #f1f5f9;
+            font-size: 0.9rem;
+            z-index: 3000;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            max-width: 400px;
+        }
+        .toast.show {
             transform: translateY(0);
             opacity: 1;
         }
-
-        .modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 1.5rem;
-            border-bottom: 1px solid #2d3748;
-            padding-bottom: 1rem;
-        }
-
-        .modal-header h2 {
-            font-size: 1.75rem;
-            color: #f97316;
-            margin-bottom: 0;
-            padding-bottom: 0;
-        }
-
-        .modal-close-button {
-            background: none;
-            border: none;
-            color: #f8fafc;
-            font-size: 2rem;
-            cursor: pointer;
-            transition: color 0.2s ease;
-        }
-        .modal-close-button:hover {
-            color: #ef4444;
-        }
-
-        .modal-body input,
-        .modal-body textarea {
-            background: #2d3748;
-            border: 1px solid #4a5568;
-            color: #f8fafc;
-            border-radius: 8px;
-            padding: 1rem 1.25rem;
-            font-size: 1.05rem;
-            width: 100%;
-            margin-bottom: 1rem;
-        }
-        .modal-body input:focus,
-        .modal-body textarea:focus {
-            border-color: #f97316;
-            box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.5);
-        }
-        .modal-body ::placeholder {
-            color: #a0aec0;
-        }
-
-        .modal-body .btn {
-            width: auto; /* Override general btn width */
-            margin-top: 1rem;
-        }
-
-        #ai-draft-loading {
-            display: none;
-            color: #f97316;
-            text-align: center;
-            margin-top: 1rem;
-        }
-        
-        #form-submission-loading {
-            display: none;
-            color: #f97316;
-            text-align: center;
-            margin-top: 1rem;
-        }
+        .toast.success { border-color: rgba(5,150,105,0.3); }
+        .toast.error { border-color: rgba(239,68,68,0.3); }
+        .toast .toast-icon { font-size: 1.2rem; }
+        .toast.success .toast-icon { color: #10b981; }
+        .toast.error .toast-icon { color: #ef4444; }
     </style>
 </head>
 <body>
-    <!-- Particle.js Background -->
+
+    <!-- Particles Background -->
     <div id="particles-js"></div>
-    
-    <!-- Navigation -->
-    <nav class="fixed w-full z-50 bg-gray-900/80 backdrop-blur-md py-4">
-        <div class="container mx-auto px-6 flex justify-between items-center">
-            <a href="#" class="text-2xl font-bold gradient-text">HuzaifaAhmad</a>
-            <div class="hidden md:flex space-x-8">
-                <a href="#work" class="text-white hover:text-amber-500 transition">Work</a>
-                <a href="#about" class="text-white hover:text-amber-500 transition">About</a>
-                <a href="#services" class="text-white hover:text-amber-500 transition">Services</a>
-                <a href="#contact" class="text-white hover:text-amber-500 transition">Contact</a>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <span class="toast-icon"><i class="fas fa-check-circle"></i></span>
+        <span id="toast-message">Message sent!</span>
+    </div>
+
+    <!-- Mobile Overlay -->
+    <div id="mobile-overlay" class="mobile-overlay"></div>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="mobile-menu flex flex-col">
+        <div class="text-right mb-8">
+            <button id="close-mobile-menu" class="text-gray-400 hover:text-white text-3xl transition">&times;</button>
+        </div>
+        <a href="#work" class="text-2xl text-gray-300 hover:text-amber-500 transition mb-6 font-medium">Work</a>
+        <a href="#services" class="text-2xl text-gray-300 hover:text-amber-500 transition mb-6 font-medium">Services</a>
+        <a href="#about" class="text-2xl text-gray-300 hover:text-amber-500 transition mb-6 font-medium">About</a>
+        <a href="#contact" class="text-2xl text-gray-300 hover:text-amber-500 transition mb-6 font-medium">Contact</a>
+        <div class="mt-auto pt-8 border-t border-gray-800">
+            <a href="#contact" class="btn btn-primary w-full text-center">Hire Me</a>
+        </div>
+    </div>
+
+    <!-- ===== NAVBAR ===== -->
+    <nav id="navbar" class="navbar">
+        <div class="container mx-auto px-6 flex items-center justify-between">
+            <a href="#" class="text-2xl font-bold gradient-text tracking-tight">Huzaifa<span class="text-white/60">.</span></a>
+
+            <div class="hidden md:flex items-center gap-8">
+                <a href="#work" class="nav-link">Work</a>
+                <a href="#services" class="nav-link">Services</a>
+                <a href="#about" class="nav-link">About</a>
+                <a href="#contact" class="nav-link">Contact</a>
+                <a href="#contact" class="btn btn-primary text-sm !py-2 !px-5">Hire Me</a>
             </div>
-            <button class="md:hidden text-white mobile-menu-button">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+
+            <button id="mobile-menu-btn" class="md:hidden text-white p-2" aria-label="Open menu">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <line x1="3" y1="6" x2="21" y2="6"/>
+                    <line x1="3" y1="12" x2="21" y2="12"/>
+                    <line x1="3" y1="18" x2="21" y2="18"/>
                 </svg>
             </button>
         </div>
     </nav>
 
-    <!-- Hero Section -->
-    <section class="min-h-screen flex items-center pt-16">
-        <div class="container mx-auto px-6 flex flex-col md:flex-row items-center">
-            <div class="md:w-1/2 mb-16 md:mb-0">
-                <h1 class="text-5xl md:text-7xl font-bold mb-6 leading-tight">
-                    Hi, I'm <span class="gradient-text">Huzaifa Ahmad</span>
-                </h1>
-                <p class="text-xl text-gray-300 mb-10 max-w-lg">
-                    Professional Graphic Designer specializing in brand identities, packaging design, 
-                    and digital advertising that tells compelling visual stories.
-                </p>
-                <div class="flex flex-wrap gap-4">
-                    <a href="#work" class="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-gray-900 font-bold py-3 px-6 rounded-full transition-all">
-                        View My Work
-                    </a>
-                    <a href="#contact" class="border-2 border-amber-500 text-amber-500 hover:bg-amber-500 hover:text-gray-900 font-bold py-3 px-6 rounded-full transition-all">
-                        Hire Me
-                    </a>
+    <!-- ===== HERO SECTION ===== -->
+    <section class="hero-section" id="hero">
+        <div class="container mx-auto px-6 relative z-10">
+            <div class="flex flex-col md:flex-row items-center gap-12 md:gap-16">
+                <!-- Text -->
+                <div class="md:w-1/2 text-center md:text-left">
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-sm font-medium mb-6 hero-badge">
+                        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                        Available for Projects
+                    </div>
+
+                    <h1 class="text-4xl sm:text-5xl lg:text-7xl font-bold leading-tight mb-6 hero-title">
+                        Hi, I'm <br>
+                        <span class="gradient-text">Huzaifa Ahmad</span>
+                    </h1>
+
+                    <p class="text-lg sm:text-xl text-gray-400 max-w-lg mb-8 hero-desc">
+                        Professional <span class="text-white font-medium">Graphic Designer</span> specializing in brand identities, packaging design, and digital advertising that tells compelling visual stories.
+                    </p>
+
+                    <div class="flex flex-wrap gap-4 justify-center md:justify-start hero-cta">
+                        <a href="#work" class="btn btn-primary">
+                            <i class="fas fa-eye"></i>
+                            View My Work
+                        </a>
+                        <a href="#contact" class="btn btn-secondary">
+                            <i class="fas fa-paper-plane"></i>
+                            Hire Me
+                        </a>
+                    </div>
                 </div>
-            </div>
-            <div class="md:w-1/2 flex justify-center">
-                <div class="relative">
-                    <img src="https://i.postimg.cc/63jWm50k/Bitmap-in-Untitled-1.png" 
-                         alt="Huzaifa Ahmad" 
-                         class="rounded-full w-64 h-64 md:w-80 md:h-80 object-cover border-4 border-amber-500 floating">
-                    <div class="absolute -bottom-0 -right-0 bg-amber-500 text-gray-900 font-bold py-1 px-4 rounded-full animate-pulse">
-                        Available for work
+
+                <!-- Image -->
+                <div class="md:w-1/2 flex justify-center hero-image">
+                    <div class="hero-image-wrapper floating">
+                        <img src="https://i.postimg.cc/63jWm50k/Bitmap-in-Untitled-1.png"
+                             alt="Huzaifa Ahmad"
+                             class="rounded-full w-56 h-56 sm:w-72 sm:h-72 lg:w-80 lg:h-80 object-cover hero-img">
+                        <div class="status-badge">
+                            <span class="dot"></span>
+                            Open to work
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-        
+
         <!-- Scroll Indicator -->
-        <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 scroll-indicator">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-            </svg>
+        <div class="scroll-indicator">
+            <span>Scroll</span>
+            <div class="mouse"></div>
         </div>
     </section>
 
-    <!-- Portfolio Section -->
-    <section id="work" class="py-20 relative">
+    <!-- ===== PORTFOLIO / WORK SECTION ===== -->
+    <section id="work" class="py-20 md:py-28 relative">
         <div class="container mx-auto px-6">
-            <div class="text-center mb-16">
-                <h2 class="text-4xl md:text-5xl font-bold mb-4">My <span class="gradient-text">Portfolio</span></h2>
-                <p class="text-xl text-gray-300 max-w-2xl mx-auto">A selection of my best design projects across different industries</p>
+            <div class="text-center fade-target">
+                <h2 class="section-title">My <span class="gradient-text">Portfolio</span></h2>
+                <p class="section-subtitle">A curated selection of my best design projects across different industries — each one crafted with passion and purpose.</p>
             </div>
-            
-            <!-- Portfolio Grid -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                <!-- Vision Craft -->
-                <div class="portfolio-card rounded-xl overflow-hidden shadow-2xl">
-                    <div class="relative h-80">
-                        <img src="https://i.postimg.cc/7PcN714k/unnamed.jpg" 
-                             alt="Vision Craft Logo" 
-                             class="w-full h-full object-cover">
-                        <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent flex flex-col justify-end p-6">
-                            <h3 class="text-2xl font-bold text-white">Vision Craft</h3>
-                            <p class="text-gray-300">Logo Design</p>
-                            <div class="mt-4">
-                                <a href="#" class="flex items-center text-amber-500 hover:text-amber-400 font-medium">
-                                    View Project
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-1" viewBox="0 0 20 20" fill="currentColor">
-                                        <path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                    </svg>
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Al-Abbas Foods -->
-                <div class="portfolio-card rounded-xl overflow-hidden shadow-2xl">
-                    <div class="relative h-80">
-                        <img src="https://i.postimg.cc/8c3wzMpT/ADF-1.jpg" 
-                             alt="Al-Abbas Foods Menu" 
-                             class="w-full h-full object-cover">
-                        <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent flex flex-col justify-end p-6">
-                            <h3 class="text-2xl font-bold text-white">Al-Abbas Foods</h3>
-                            <p class="text-gray-300">Menu Design</p>
-                            <div class="mt-4">
-                                <a href="#" class="flex items-center text-amber-500 hover:text-amber-400 font-medium">
-                                    View Project
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-1" viewBox="0 0 20 20" fill="currentColor">
-                                        <path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                    </svg>
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- K.POP Burger -->
-                <div class="portfolio-card rounded-xl overflow-hidden shadow-2xl">
-                    <div class="relative h-80">
-                        <img src="https://i.postimg.cc/sxSK11vS/460728937-122178658568224459-3254671954348722981-n.jpg" 
-                             alt="K.POP Burger Ad" 
-                             class="w-full h-full object-cover">
-                        <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent flex flex-col justify-end p-6">
-                            <h3 class="text-2xl font-bold text-white">K.POP Burger</h3>
-                            <p class="text-gray-300">Advertisement</p>
-                            <div class="mt-4">
-                                <a href="#" class="flex items-center text-amber-500 hover:text-amber-400 font-medium">
-                                    View Project
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-1" viewBox="0 0 20 20" fill="currentColor">
-                                        <path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                    </svg>
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Khayali Pulao -->
-                <div class="portfolio-card rounded-xl overflow-hidden shadow-2xl">
-                    <div class="relative h-80">
-                        <img src="https://i.postimg.cc/D03MzR5S/oia-sykl.jpg" 
-                             alt="Khayali Pulao" 
-                             class="w-full h-full object-cover">
-                        <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent flex flex-col justify-end p-6">
-                            <h3 class="text-2xl font-bold text-white">Khayali Pulao</h3>
-                            <p class="text-gray-300">Food Branding</p>
-                            <div class="mt-4">
-                                <a href="#" class="flex items-center text-amber-500 hover:text-amber-400 font-medium">
-                                    View Project
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-1" viewBox="0 0 20 20" fill="currentColor">
-                                        <path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                    </svg>
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Best Printers 1 -->
-                <div class="portfolio-card rounded-xl overflow-hidden shadow-2xl">
-                    <div class="relative h-80">
-                        <img src="https://i.postimg.cc/sXxD4jQZ/key-chanin.jpg" 
-                             alt="Best Printers" 
-                             class="w-full h-full object-cover">
-                        <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent flex flex-col justify-end p-6">
-                            <h3 class="text-2xl font-bold text-white">Best Printers</h3>
-                            <p class="text-gray-300">Digital Marketing</p>
-                            <div class="mt-4">
-                                <a href="#" class="flex items-center text-amber-500 hover:text-amber-400 font-medium">
-                                    View Project
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-1" viewBox="0 0 20 20" fill="currentColor">
-                                        <path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                    </svg>
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Profile Design -->
-                <div class="portfolio-card rounded-xl overflow-hidden shadow-2xl">
-                    <div class="relative h-80">
-                        <img src="https://i.postimg.cc/C1RnLH4t/Design-profie.jpg" 
-                             alt="Profile Design" 
-                             class="w-full h-full object-cover">
-                        <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent flex flex-col justify-end p-6">
-                            <h3 class="text-2xl font-bold text-white">Profile Design</h3>
-                            <p class="text-gray-300">Advertisement Design</p>
-                            <div class="mt-4">
-                                <a href="#" class="flex items-center text-amber-500 hover:text-amber-400 font-medium">
-                                    View Project
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-1" viewBox="0 0 20 20" fill="currentColor">
-                                        <path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                    </svg>
-                                </a>
-                            </div>
-                        </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 fade-target">
+                <!-- 1 - Vision Craft -->
+                <div class="portfolio-card">
+                    <img src="https://i.postimg.cc/7PcN714k/unnamed.jpg" alt="Vision Craft Logo" class="card-img" loading="lazy">
+                    <div class="card-overlay">
+                        <span class="card-tag">Logo Design</span>
+                        <h3 class="text-white text-xl font-bold">Vision Craft</h3>
+                        <p class="text-gray-400 text-sm mt-1">Minimalist brand identity for a creative studio</p>
+                        <a href="#" class="text-amber-400 hover:text-amber-300 text-sm font-medium mt-3 inline-flex items-center gap-1">
+                            View Project <i class="fas fa-arrow-right text-xs"></i>
+                        </a>
                     </div>
                 </div>
 
-                <!-- Ababeel Grammar School AGS -->
-                <div class="portfolio-card rounded-xl overflow-hidden shadow-2xl">
-                    <div class="relative h-80">
-                        <img src="https://i.postimg.cc/2S0Mxcjt/Logo.jpg" 
-                             alt="Ababeel Grammar School AGS Logo" 
-                             class="w-full h-full object-cover">
-                        <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent flex flex-col justify-end p-6">
-                            <h3 class="text-2xl font-bold text-white">Ababeel Grammar School AGS</h3>
-                            <p class="text-gray-300">Logo Design</p>
-                            <div class="mt-4">
-                                <a href="#" class="flex items-center text-amber-500 hover:text-amber-400 font-medium">
-                                    View Project
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-1" viewBox="0 0 20 20" fill="currentColor">
-                                        <path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                    </svg>
-                                </a>
-                            </div>
-                        </div>
+                <!-- 2 - Al-Abbas Foods -->
+                <div class="portfolio-card">
+                    <img src="https://i.postimg.cc/8c3wzMpT/ADF-1.jpg" alt="Al-Abbas Foods Menu" class="card-img" loading="lazy">
+                    <div class="card-overlay">
+                        <span class="card-tag">Menu Design</span>
+                        <h3 class="text-white text-xl font-bold">Al-Abbas Foods</h3>
+                        <p class="text-gray-400 text-sm mt-1">Elegant menu layout for a premium food brand</p>
+                        <a href="#" class="text-amber-400 hover:text-amber-300 text-sm font-medium mt-3 inline-flex items-center gap-1">
+                            View Project <i class="fas fa-arrow-right text-xs"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 3 - K.POP Burger -->
+                <div class="portfolio-card">
+                    <img src="https://i.postimg.cc/sxSK11vS/460728937-122178658568224459-3254671954348722981-n.jpg" alt="K.POP Burger Ad" class="card-img" loading="lazy">
+                    <div class="card-overlay">
+                        <span class="card-tag">Advertisement</span>
+                        <h3 class="text-white text-xl font-bold">K.POP Burger</h3>
+                        <p class="text-gray-400 text-sm mt-1">Bold social media ad campaign</p>
+                        <a href="#" class="text-amber-400 hover:text-amber-300 text-sm font-medium mt-3 inline-flex items-center gap-1">
+                            View Project <i class="fas fa-arrow-right text-xs"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 4 - Khayali Pulao -->
+                <div class="portfolio-card">
+                    <img src="https://i.postimg.cc/D03MzR5S/oia-sykl.jpg" alt="Khayali Pulao" class="card-img" loading="lazy">
+                    <div class="card-overlay">
+                        <span class="card-tag">Food Branding</span>
+                        <h3 class="text-white text-xl font-bold">Khayali Pulao</h3>
+                        <p class="text-gray-400 text-sm mt-1">Authentic food brand packaging</p>
+                        <a href="#" class="text-amber-400 hover:text-amber-300 text-sm font-medium mt-3 inline-flex items-center gap-1">
+                            View Project <i class="fas fa-arrow-right text-xs"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 5 - Best Printers -->
+                <div class="portfolio-card">
+                    <img src="https://i.postimg.cc/sXxD4jQZ/key-chanin.jpg" alt="Best Printers" class="card-img" loading="lazy">
+                    <div class="card-overlay">
+                        <span class="card-tag">Digital Marketing</span>
+                        <h3 class="text-white text-xl font-bold">Best Printers</h3>
+                        <p class="text-gray-400 text-sm mt-1">Print and digital ad campaign</p>
+                        <a href="#" class="text-amber-400 hover:text-amber-300 text-sm font-medium mt-3 inline-flex items-center gap-1">
+                            View Project <i class="fas fa-arrow-right text-xs"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 6 - Profile Design -->
+                <div class="portfolio-card">
+                    <img src="https://i.postimg.cc/C1RnLH4t/Design-profie.jpg" alt="Profile Design" class="card-img" loading="lazy">
+                    <div class="card-overlay">
+                        <span class="card-tag">Advertisement</span>
+                        <h3 class="text-white text-xl font-bold">Profile Design</h3>
+                        <p class="text-gray-400 text-sm mt-1">Professional profile branding</p>
+                        <a href="#" class="text-amber-400 hover:text-amber-300 text-sm font-medium mt-3 inline-flex items-center gap-1">
+                            View Project <i class="fas fa-arrow-right text-xs"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 7 - Ababeel Grammar School -->
+                <div class="portfolio-card">
+                    <img src="https://i.postimg.cc/2S0Mxcjt/Logo.jpg" alt="Ababeel Grammar School Logo" class="card-img" loading="lazy">
+                    <div class="card-overlay">
+                        <span class="card-tag">Logo Design</span>
+                        <h3 class="text-white text-xl font-bold">Ababeel Grammar School</h3>
+                        <p class="text-gray-400 text-sm mt-1">Educational institution branding</p>
+                        <a href="#" class="text-amber-400 hover:text-amber-300 text-sm font-medium mt-3 inline-flex items-center gap-1">
+                            View Project <i class="fas fa-arrow-right text-xs"></i>
+                        </a>
                     </div>
                 </div>
             </div>
-            
-            <div class="text-center mt-16">
-                <a href="https://www.facebook.com/share/19KEPq65wi/" target="_blank" class="border-2 border-amber-500 text-amber-500 hover:bg-amber-500 hover:text-gray-900 font-bold py-3 px-8 rounded-full transition-all">
+
+            <div class="text-center mt-12 fade-target">
+                <a href="https://www.facebook.com/share/19KEPq65wi/" target="_blank" class="btn btn-outline-light">
+                    <i class="fas fa-th-large"></i>
                     View All Projects
                 </a>
             </div>
         </div>
     </section>
-    
-    <!-- About Section -->
-    <section id="about" class="py-20 bg-gray-900 bg-opacity-50">
+
+    <!-- ===== STATS SECTION ===== -->
+    <section class="py-12 relative">
         <div class="container mx-auto px-6">
-            <div class="flex flex-col md:flex-row items-center">
-                <div class="md:w-1/2 mb-12 md:mb-0 md:pr-10">
-                    <h2 class="text-4xl md:text-5xl font-bold mb-6">About <span class="gradient-text">Me</span></h2>
-                    <p class="text-xl mb-6">
-                        I'm a passionate graphic designer with expertise in creating impactful visual identities. 
-                        My approach combines strategic thinking with artistic execution to deliver designs that 
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 fade-target">
+                <div class="stat-card">
+                    <div class="stat-number"><span class="counter" data-target="150">0</span>+</div>
+                    <div class="text-gray-400 text-sm mt-1">Projects Done</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number"><span class="counter" data-target="80">0</span>+</div>
+                    <div class="text-gray-400 text-sm mt-1">Happy Clients</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number"><span class="counter" data-target="3">0</span>+</div>
+                    <div class="text-gray-400 text-sm mt-1">Years Experience</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number"><span class="counter" data-target="50">0</span>+</div>
+                    <div class="text-gray-400 text-sm mt-1">Brand Identities</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== SERVICES SECTION ===== -->
+    <section id="services" class="py-20 md:py-28 relative">
+        <div class="container mx-auto px-6">
+            <div class="text-center fade-target">
+                <h2 class="section-title">What I <span class="gradient-text">Do</span></h2>
+                <p class="section-subtitle">From concept to completion — I bring your vision to life with creative design solutions tailored to your brand.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 fade-target">
+                <!-- Service 1 -->
+                <div class="service-card">
+                    <div class="icon-box"><i class="fas fa-paint-brush"></i></div>
+                    <h3 class="text-xl font-bold text-white mb-3">Brand Identity</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">Complete brand identity design including logos, color palettes, typography, and brand guidelines that make your business stand out.</p>
+                </div>
+
+                <!-- Service 2 -->
+                <div class="service-card">
+                    <div class="icon-box"><i class="fas fa-print"></i></div>
+                    <h3 class="text-xl font-bold text-white mb-3">Print Design</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">Business cards, brochures, flyers, banners, and all print materials designed with precision for stunning physical results.</p>
+                </div>
+
+                <!-- Service 3 -->
+                <div class="service-card">
+                    <div class="icon-box"><i class="fas fa-box-open"></i></div>
+                    <h3 class="text-xl font-bold text-white mb-3">Packaging Design</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">Eye-catching packaging solutions that communicate your product's value and create memorable unboxing experiences.</p>
+                </div>
+
+                <!-- Service 4 -->
+                <div class="service-card">
+                    <div class="icon-box"><i class="fas fa-ad"></i></div>
+                    <h3 class="text-xl font-bold text-white mb-3">Digital Advertising</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">Social media ads, display banners, and digital campaigns optimized for engagement and conversion across platforms.</p>
+                </div>
+
+                <!-- Service 5 -->
+                <div class="service-card">
+                    <div class="icon-box"><i class="fas fa-pen-fancy"></i></div>
+                    <h3 class="text-xl font-bold text-white mb-3">Logo Design</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">Unique, memorable logo designs that capture your brand's essence and leave a lasting impression on your audience.</p>
+                </div>
+
+                <!-- Service 6 -->
+                <div class="service-card">
+                    <div class="icon-box"><i class="fas fa-mobile-alt"></i></div>
+                    <h3 class="text-xl font-bold text-white mb-3">Social Media Graphics</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">Engaging social media visuals, templates, and content designs that elevate your online presence and drive engagement.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== ABOUT SECTION ===== -->
+    <section id="about" class="py-20 md:py-28 relative">
+        <div class="container mx-auto px-6">
+            <div class="flex flex-col lg:flex-row items-center gap-12 lg:gap-16 fade-target">
+                <!-- Left: About Text -->
+                <div class="lg:w-1/2">
+                    <h2 class="section-title !mb-6">About <span class="gradient-text">Me</span></h2>
+                    <p class="text-gray-300 text-lg mb-6 leading-relaxed">
+                        I'm a passionate graphic designer with expertise in creating impactful visual identities.
+                        My approach combines strategic thinking with artistic execution to deliver designs that
                         not only look beautiful but also serve their purpose effectively.
                     </p>
-                    <p class="text-xl mb-8">
-                        With over 3 years of professional experience, I've helped numerous brands establish their 
-                        visual presence across various industries, from food & beverage to education and tech.
+                    <p class="text-gray-400 mb-8 leading-relaxed">
+                        With over 3 years of professional experience, I've helped numerous brands establish their
+                        visual presence across various industries — from food &amp; beverage to education and tech.
+                        Every project is an opportunity to tell a unique story through design.
                     </p>
                     <div class="flex flex-wrap gap-4">
-                        <a href="#contact" class="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-gray-900 font-bold py-3 px-6 rounded-full transition-all">
+                        <a href="#contact" class="btn btn-primary">
+                            <i class="fas fa-comment"></i>
                             Let's Talk
                         </a>
-                        <!-- The "Download CV" button has been removed as per your request. -->
+                        <a href="#work" class="btn btn-secondary">
+                            <i class="fas fa-folder-open"></i>
+                            See My Work
+                        </a>
                     </div>
                 </div>
-                <div class="md:w-1/2 flex justify-center">
-                    <div class="bg-gray-800 p-8 rounded-xl shadow-2xl">
-                        <h3 class="text-2xl font-bold mb-6 text-amber-400">My Skills</h3>
-                        <div class="space-y-4">
-                            <div>
-                                <div class="flex justify-between mb-2">
-                                    <span>Brand Identity</span>
-                                    <span>95%</span>
-                                </div>
-                                <div class="w-full bg-gray-700 rounded-full h-2">
-                                    <div class="bg-amber-500 h-2 rounded-full" style="width: 95%"></div>
-                                </div>
+
+                <!-- Right: Skills -->
+                <div class="lg:w-1/2 w-full">
+                    <div class="contact-card !p-8">
+                        <h3 class="text-2xl font-bold mb-8 gradient-text">My Expertise</h3>
+
+                        <div class="skill-item">
+                            <div class="skill-header">
+                                <span>Brand Identity</span>
+                                <span>95%</span>
                             </div>
-                            <div>
-                                <div class="flex justify-between mb-2">
-                                    <span>Print Design</span>
-                                    <span>94%</span>
-                                </div>
-                                <div class="w-full bg-gray-700 rounded-full h-2">
-                                    <div class="bg-amber-500 h-2 rounded-full" style="width: 94%"></div>
-                                </div>
+                            <div class="skill-track">
+                                <div class="skill-bar" data-width="95"></div>
                             </div>
-                            <div>
-                                <div class="flex justify-between mb-2">
-                                    <span>Packaging Design</span>
-                                    <span>85%</span>
-                                </div>
-                                <div class="w-full bg-gray-700 rounded-full h-2">
-                                    <div class="bg-amber-500 h-2 rounded-full" style="width: 85%"></div>
-                                </div>
+                        </div>
+
+                        <div class="skill-item">
+                            <div class="skill-header">
+                                <span>Print Design</span>
+                                <span>94%</span>
                             </div>
-                            <div>
-                                <div class="flex justify-between mb-2">
-                                    <span>Digital Advertising</span>
-                                    <span>98%</span>
-                                </div>
-                                <div class="w-full bg-gray-700 rounded-full h-2">
-                                    <div class="bg-amber-500 h-2 rounded-full" style="width: 98%"></div>
-                                </div>
+                            <div class="skill-track">
+                                <div class="skill-bar" data-width="94"></div>
+                            </div>
+                        </div>
+
+                        <div class="skill-item">
+                            <div class="skill-header">
+                                <span>Packaging Design</span>
+                                <span>85%</span>
+                            </div>
+                            <div class="skill-track">
+                                <div class="skill-bar" data-width="85"></div>
+                            </div>
+                        </div>
+
+                        <div class="skill-item">
+                            <div class="skill-header">
+                                <span>Digital Advertising</span>
+                                <span>98%</span>
+                            </div>
+                            <div class="skill-track">
+                                <div class="skill-bar" data-width="98"></div>
+                            </div>
+                        </div>
+
+                        <div class="skill-item">
+                            <div class="skill-header">
+                                <span>Logo Design</span>
+                                <span>92%</span>
+                            </div>
+                            <div class="skill-track">
+                                <div class="skill-bar" data-width="92"></div>
                             </div>
                         </div>
                     </div>
@@ -753,83 +1049,90 @@
             </div>
         </div>
     </section>
-    
-    <!-- Contact Section -->
-    <section id="contact" class="py-20">
+
+    <!-- ===== CONTACT SECTION ===== -->
+    <section id="contact" class="py-20 md:py-28 relative">
         <div class="container mx-auto px-6">
-            <div class="text-center mb-16">
-                <h2 class="text-4xl md:text-5xl font-bold mb-4">Let's <span class="gradient-text">Connect</span></h2>
-                <p class="text-xl text-gray-300 max-w-2xl mx-auto">Have a project in mind or want to discuss potential collaborations? I'd love to hear from you.</p>
+            <div class="text-center fade-target">
+                <h2 class="section-title">Let's <span class="gradient-text">Connect</span></h2>
+                <p class="section-subtitle">Have a project in mind or just want to say hello? I'd love to hear from you. Let's create something amazing together.</p>
             </div>
-            
-            <div class="max-w-4xl mx-auto grid md:grid-cols-2 gap-10 bg-gray-800 p-8 rounded-xl shadow-2xl">
-                <div>
-                    <h3 class="text-2xl font-bold mb-6 text-amber-400">Contact Information</h3>
-                    <div class="space-y-6">
-                        <div class="flex items-start">
-                            <div class="bg-amber-500 text-gray-900 p-3 rounded-full mr-4">
-                                <i class="fas fa-envelope text-xl"></i> <!-- Font Awesome Email Icon -->
+
+            <div class="max-w-5xl mx-auto grid md:grid-cols-5 gap-6 lg:gap-8 fade-target">
+                <!-- Contact Info -->
+                <div class="md:col-span-2 contact-card flex flex-col gap-6">
+                    <div>
+                        <h3 class="text-xl font-bold text-white mb-5">Contact Information</h3>
+                        <div class="space-y-5">
+                            <div class="flex items-start gap-4">
+                                <div class="w-10 h-10 rounded-xl bg-amber-500/10 flex items-center justify-center text-amber-400 flex-shrink-0">
+                                    <i class="fas fa-envelope"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-gray-500 uppercase tracking-wider">Email</p>
+                                    <a href="mailto:visioncraft051@gmail.com" class="text-gray-300 hover:text-amber-400 transition text-sm">visioncraft051@gmail.com</a>
+                                </div>
                             </div>
-                            <div>
-                                <h4 class="font-bold text-lg">Email</h4>
-                                <a href="mailto:visioncraft051@gmail.com" class="hover:text-amber-400 transition">visioncraft051@gmail.com</a>
+                            <div class="flex items-start gap-4">
+                                <div class="w-10 h-10 rounded-xl bg-amber-500/10 flex items-center justify-center text-amber-400 flex-shrink-0">
+                                    <i class="fas fa-phone-alt"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-gray-500 uppercase tracking-wider">Phone</p>
+                                    <a href="tel:+923101912756" class="text-gray-300 hover:text-amber-400 transition text-sm">+92 310 1912756</a>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-4">
+                                <div class="w-10 h-10 rounded-xl bg-amber-500/10 flex items-center justify-center text-amber-400 flex-shrink-0">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-gray-500 uppercase tracking-wider">Location</p>
+                                    <p class="text-gray-300 text-sm">Islamabad, Pakistan</p>
+                                </div>
                             </div>
                         </div>
-                        <div class="flex items-start">
-                            <div class="bg-amber-500 text-gray-900 p-3 rounded-full mr-4">
-                                <i class="fas fa-phone-alt text-xl"></i> <!-- Font Awesome Phone Icon -->
-                            </div>
-                            <div>
-                                <h4 class="font-bold text-lg">Phone</h4>
-                                <a href="tel:+923101912756" class="hover:text-amber-400 transition">+92 310 1912756</a>
-                            </div>
-                        </div>
-                        <div class="flex items-start">
-                            <div class="bg-amber-500 text-gray-900 p-3 rounded-full mr-4">
-                                <i class="fas fa-map-marker-alt text-xl"></i> <!-- Font Awesome Location Icon -->
-                            </div>
-                            <div>
-                                <h4 class="font-bold text-lg">Location</h4>
-                                <p>Islamabad, Pakistan</p>
-                            </div>
-                        </div>
-                        <div class="flex space-x-4 pt-4">
-                            <a href="https://www.facebook.com/Visioncraft051/" target="_blank" class="bg-gray-700 hover:bg-gray-600 p-3 rounded-full transition-all">
-                                <i class="fab fa-facebook-f text-xl"></i> <!-- Font Awesome Facebook Icon -->
+                    </div>
+
+                    <div>
+                        <p class="text-xs text-gray-500 uppercase tracking-wider mb-3">Follow Me</p>
+                        <div class="flex gap-3">
+                            <a href="https://www.facebook.com/Visioncraft051/" target="_blank" class="w-10 h-10 rounded-xl bg-gray-800 hover:bg-amber-500/20 flex items-center justify-center text-gray-400 hover:text-amber-400 transition-all">
+                                <i class="fab fa-facebook-f"></i>
                             </a>
-                            <a href="https://wa.me/923101912756" target="_blank" class="bg-gray-700 hover:bg-gray-600 p-3 rounded-full transition-all">
-                                <i class="fab fa-whatsapp text-xl"></i> <!-- Font Awesome WhatsApp Icon -->
+                            <a href="https://wa.me/923101912756" target="_blank" class="w-10 h-10 rounded-xl bg-gray-800 hover:bg-amber-500/20 flex items-center justify-center text-gray-400 hover:text-amber-400 transition-all">
+                                <i class="fab fa-whatsapp"></i>
                             </a>
-                            <a href="https://www.instagram.com/graphicdesigner_huzaifa/" target="_blank" class="bg-gray-700 hover:bg-gray-600 p-3 rounded-full transition-all">
-                                <i class="fab fa-instagram text-xl"></i> <!-- Font Awesome Instagram Icon -->
+                            <a href="https://www.instagram.com/graphicdesigner_huzaifa/" target="_blank" class="w-10 h-10 rounded-xl bg-gray-800 hover:bg-amber-500/20 flex items-center justify-center text-gray-400 hover:text-amber-400 transition-all">
+                                <i class="fab fa-instagram"></i>
                             </a>
                         </div>
                     </div>
                 </div>
-                
-                <div>
-                    <h3 class="text-2xl font-bold mb-6 text-amber-400">Send Me a Message</h3>
-                    <form id="contact-form" action="https://formspree.io/f/xpwrleea" method="POST" class="space-y-4">
-                        <div>
-                            <input type="text" name="name" placeholder="Your Name" class="w-full bg-gray-700 border border-gray-600 text-white rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition" required>
+
+                <!-- Contact Form -->
+                <div class="md:col-span-3 contact-card">
+                    <h3 class="text-xl font-bold text-white mb-5">Send a Message</h3>
+                    <form id="contact-form" action="https://formspree.io/f/xpwrleea" method="POST" class="contact-form space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <input type="text" name="name" placeholder="Your Name" required>
+                            <input type="email" name="_replyto" placeholder="Email Address" required>
                         </div>
-                        <div>
-                            <input type="email" name="_replyto" placeholder="Email Address" class="w-full bg-gray-700 border border-gray-600 text-white rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition" required>
+                        <input type="text" name="subject" id="contact-subject" placeholder="Subject" required>
+                        <textarea name="message" id="contact-message" placeholder="Tell me about your project..." rows="5" required></textarea>
+
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <button type="submit" id="submit-form-button" class="btn btn-primary flex-1">
+                                <i class="fas fa-paper-plane"></i>
+                                Send Message
+                            </button>
+                            <button type="button" id="open-ai-draft-modal" class="btn btn-outline-light flex-1">
+                                <i class="fas fa-magic"></i>
+                                AI Draft
+                            </button>
                         </div>
-                        <div>
-                            <input type="text" name="subject" id="contact-subject" placeholder="Subject" class="w-full bg-gray-700 border border-gray-600 text-white rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition" required>
-                        </div>
-                        <div>
-                            <textarea name="message" id="contact-message" placeholder="Your Message" rows="5" class="w-full bg-gray-700 border border-gray-600 text-white rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition" required></textarea>
-                        </div>
-                        <button type="button" id="open-ai-draft-modal" class="w-full border-2 border-amber-500 text-amber-500 hover:bg-amber-500 hover:text-gray-900 font-bold py-3 px-6 rounded-full transition-all mb-4">
-                            ✨ AI-Assisted Message Draft
-                        </button>
-                        <button type="submit" class="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-gray-900 font-bold py-3 px-6 rounded-full transition-all" id="submit-form-button">
-                            Send Message
-                        </button>
-                        <div id="form-submission-loading" class="text-center py-2" style="display: none;">
-                            <i class="fas fa-spinner fa-spin text-xl"></i> Sending...
+                        <div id="form-submission-loading" class="text-center py-2 text-amber-400" style="display:none;">
+                            <span class="spinner"></span> Sending...
                         </div>
                     </form>
                 </div>
@@ -837,247 +1140,395 @@
         </div>
     </section>
 
-    <!-- AI Draft Modal -->
-    <div id="ai-draft-modal" class="fixed inset-0 bg-black bg-opacity-70 flex justify-center items-center z-[1000] opacity-0 pointer-events-none transition-opacity duration-300">
-        <div class="bg-gray-800 p-8 rounded-xl shadow-2xl max-w-xl w-11/12 transform translate-y-4 opacity: 0; transition: transform 0.3s ease, opacity 0.3s ease;">
+    <!-- ===== AI DRAFT MODAL ===== -->
+    <div id="ai-draft-modal" class="modal-overlay">
+        <div class="modal-box">
             <div class="flex justify-between items-center mb-6">
-                <h2 class="text-3xl font-bold text-amber-400">✨ Draft Your Message with AI</h2>
-                <button class="text-gray-300 hover:text-white text-4xl leading-none" id="close-ai-draft-modal">&times;</button>
+                <h2 class="text-2xl font-bold gradient-text flex items-center gap-2">
+                    <i class="fas fa-magic"></i> AI Draft
+                </h2>
+                <button id="close-ai-draft-modal" class="text-gray-400 hover:text-white text-3xl leading-none transition">&times;</button>
             </div>
-            <input type="text" id="ai-business-type" placeholder="Your Business/Industry (e.g., Tech Startup, Fashion Brand)" class="w-full bg-gray-700 border border-gray-600 text-white rounded-lg px-4 py-3 mb-4 focus:outline-none focus:ring-2 focus:ring-amber-500" required>
-            <textarea id="ai-design-need" placeholder="Your Design Needs (e.g., Logo & Branding, Website Redesign, Packaging)" rows="3" class="w-full bg-gray-700 border border-gray-600 text-white rounded-lg px-4 py-3 mb-4 focus:outline-none focus:ring-2 focus:ring-amber-500" required></textarea>
-            <button type="button" id="generate-ai-draft" class="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-gray-900 font-bold py-3 px-6 rounded-full transition-all mb-4">
-                Generate Draft Message
-            </button>
-            <div id="ai-draft-loading" class="text-center py-2" style="display: none;">
-                <i class="fas fa-spinner fa-spin text-2xl text-amber-500"></i> Generating...
+
+            <div class="space-y-4">
+                <input type="text" id="ai-business-type" placeholder="Your Business/Industry (e.g., Tech Startup, Fashion Brand)" required>
+                <textarea id="ai-design-need" placeholder="Your Design Needs (e.g., Logo &amp; Branding, Packaging, Website)" rows="3" required></textarea>
+
+                <button type="button" id="generate-ai-draft" class="btn btn-primary w-full">
+                    <i class="fas fa-wand-magic-sparkles"></i>
+                    Generate Draft
+                </button>
+
+                <div id="ai-draft-loading" class="text-center py-2 text-amber-400" style="display:none;">
+                    <span class="spinner"></span> Generating...
+                </div>
+
+                <textarea id="ai-generated-message" rows="8" class="!bg-[#0a0f1a]" placeholder="Your AI-generated draft will appear here..." readonly></textarea>
+
+                <button type="button" id="use-ai-draft" class="btn btn-secondary w-full">
+                    <i class="fas fa-check"></i>
+                    Use This Draft
+                </button>
             </div>
-            <textarea id="ai-generated-message" rows="8" class="w-full bg-gray-700 border border-gray-600 text-white rounded-lg px-4 py-3 mt-4 focus:outline-none focus:ring-2 focus:ring-amber-500" placeholder="Your AI-generated draft will appear here..." readonly></textarea>
-            <button type="button" id="use-ai-draft" class="w-full border-2 border-amber-500 text-amber-500 hover:bg-amber-500 hover:text-gray-900 font-bold py-3 px-6 rounded-full transition-all mt-4">
-                Use This Draft
-            </button>
         </div>
     </div>
 
-    <!-- Footer -->
-    <footer class="py-10 bg-gray-900 bg-opacity-90 text-center text-gray-400">
+    <!-- ===== FOOTER ===== -->
+    <footer class="py-12 border-t border-gray-800/50">
         <div class="container mx-auto px-6">
-            <p class="mb-4">&copy; 2025 Huzaifa Ahmad. All rights reserved.</p>
-            <div class="flex justify-center space-x-6">
-                <a href="https://www.facebook.com/Visioncraft051/" target="_blank" class="text-gray-400 hover:text-amber-500 transition">
-                    <i class="fab fa-facebook-f text-xl"></i> <!-- Font Awesome Facebook Icon -->
-                </a>
-                <a href="https://www.instagram.com/graphicdesigner_huzaifa/" target="_blank" class="text-gray-400 hover:text-amber-500 transition">
-                    <i class="fab fa-instagram text-xl"></i> <!-- Font Awesome Instagram Icon -->
-                </a>
-                <a href="https://wa.me/923101912756" target="_blank" class="text-gray-400 hover:text-amber-500 transition">
-                    <i class="fab fa-whatsapp text-xl"></i> <!-- Font Awesome WhatsApp Icon -->
-                </a>
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                <div>
+                    <a href="#" class="text-2xl font-bold gradient-text">Huzaifa<span class="text-white/40">.</span></a>
+                    <p class="text-gray-500 text-sm mt-1">Graphic Designer &amp; Brand Identity Specialist</p>
+                </div>
+
+                <div class="flex gap-5">
+                    <a href="https://www.facebook.com/Visioncraft051/" target="_blank" class="footer-link"><i class="fab fa-facebook-f"></i></a>
+                    <a href="https://www.instagram.com/graphicdesigner_huzaifa/" target="_blank" class="footer-link"><i class="fab fa-instagram"></i></a>
+                    <a href="https://wa.me/923101912756" target="_blank" class="footer-link"><i class="fab fa-whatsapp"></i></a>
+                </div>
+            </div>
+
+            <div class="border-t border-gray-800/30 mt-8 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <p class="text-gray-500 text-sm">&copy; 2025 Huzaifa Ahmad. All rights reserved.</p>
+                <div class="flex gap-6 text-sm text-gray-500">
+                    <a href="#work" class="hover:text-amber-400 transition">Portfolio</a>
+                    <a href="#services" class="hover:text-amber-400 transition">Services</a>
+                    <a href="#contact" class="hover:text-amber-400 transition">Contact</a>
+                </div>
             </div>
         </div>
     </footer>
-    
-    <!-- JavaScript for Interactions -->
+
+    <!-- ===== JAVASCRIPT ===== -->
     <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
     <script>
-        // Particle.js Configuration
+        // ============================================
+        // PARTICLES.JS
+        // ============================================
         particlesJS('particles-js', {
-            "particles": {
-                "number": { "value": 80, "density": { "enable": true, "value_area": 800 } },
-                "color": { "value": "#ffffff" },
-                "shape": { "type": "circle" },
-                "opacity": { "value": 0.5, "random": false, "anim": { "enable": false } },
-                "size": { "value": 3, "random": true, "anim": { "enable": false } },
-                "line_linked": { "enable": true, "distance": 150, "color": "#ffffff", "opacity": 0.4, "width": 1 },
-                "move": { "enable": true, "speed": 4, "direction": "none", "random": false, "straight": false, "out_mode": "out", "bounce": false },
+            particles: {
+                number: { value: 100, density: { enable: true, value_area: 800 } },
+                color: { value: '#f97316' },
+                shape: { type: 'circle' },
+                opacity: { value: 0.4, random: true, anim: { enable: true, speed: 1, opacity_min: 0.1 } },
+                size: { value: 2.5, random: true, anim: { enable: true, speed: 2, size_min: 0.1 } },
+                line_linked: { enable: true, distance: 150, color: '#f97316', opacity: 0.15, width: 1 },
+                move: { enable: true, speed: 2, direction: 'none', random: true, straight: false, out_mode: 'out', bounce: false }
             },
-            "interactivity": {
-                "detect_on": "canvas",
-                "events": {
-                    "onhover": { "enable": true, "mode": "grab" },
-                    "onclick": { "enable": true, "mode": "push" },
-                    "resize": true
+            interactivity: {
+                detect_on: 'canvas',
+                events: {
+                    onhover: { enable: true, mode: 'grab' },
+                    onclick: { enable: true, mode: 'push' },
+                    resize: true
                 },
-                "modes": {
-                    "grab": { "distance": 140, "line_linked": { "opacity": 1 } },
-                    "bubble": { "distance": 400, "size": 40, "duration": 2, "opacity": 8, "speed": 3 },
-                    "repulse": { "distance": 200, "duration": 0.4 },
-                    "push": { "particles_nb": 4 },
-                    "remove": { "particles_nb": 2 }
+                modes: {
+                    grab: { distance: 140, line_linked: { opacity: 0.6 } },
+                    push: { particles_nb: 3 }
                 }
             },
-            "retina_detect": true
+            retina_detect: true
         });
 
-        // Mobile Menu Toggle (Currently not implemented with a mobile menu structure in HTML)
-        // document.querySelector('.mobile-menu-button').addEventListener('click', function() {
-        //     document.getElementById('mobile-menu').classList.toggle('hidden');
-        // });
-
-        // Smooth Scrolling for Navigation Links
-        document.querySelectorAll('nav a').forEach(anchor => {
-            anchor.addEventListener('click', function (e) {
-                e.preventDefault();
-                const targetId = this.getAttribute('href');
-                const targetElement = document.querySelector(targetId);
-                if (targetElement) {
-                    targetElement.scrollIntoView({
-                        behavior: 'smooth'
-                    });
-                }
-                // Close mobile menu after clicking a link (if mobile menu was active)
-                // if (!document.getElementById('mobile-menu').classList.contains('hidden')) {
-                //     document.getElementById('mobile-menu').classList.add('hidden');
-                // }
-            });
+        // ============================================
+        // NAVBAR SCROLL EFFECT
+        // ============================================
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
         });
 
-        // Animate skill bars on scroll
+        // ============================================
+        // MOBILE MENU
+        // ============================================
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileOverlay = document.getElementById('mobile-overlay');
+        const openMenuBtn = document.getElementById('mobile-menu-btn');
+        const closeMenuBtn = document.getElementById('close-mobile-menu');
+        const mobileMenuLinks = mobileMenu.querySelectorAll('a');
+
+        function openMobileMenu() {
+            mobileMenu.classList.add('open');
+            mobileOverlay.classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeMobileMenu() {
+            mobileMenu.classList.remove('open');
+            mobileOverlay.classList.remove('open');
+            document.body.style.overflow = '';
+        }
+
+        openMenuBtn.addEventListener('click', openMobileMenu);
+        closeMenuBtn.addEventListener('click', closeMobileMenu);
+        mobileOverlay.addEventListener('click', closeMobileMenu);
+        mobileMenuLinks.forEach(link => link.addEventListener('click', closeMobileMenu));
+
+        // ============================================
+        // GSAP ANIMATIONS
+        // ============================================
         gsap.registerPlugin(ScrollTrigger);
 
-        document.querySelectorAll('.skill-bar-inner').forEach(bar => {
-            gsap.to(bar, {
-                width: bar.dataset.width,
-                duration: 1.5,
-                ease: "power2.out",
+        // Hero section entrance
+        const heroTl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+        heroTl
+            .from('.hero-badge', { y: 30, opacity: 0, duration: 0.8 })
+            .from('.hero-title', { y: 60, opacity: 0, duration: 1 }, '-=0.4')
+            .from('.hero-desc', { y: 40, opacity: 0, duration: 0.9 }, '-=0.5')
+            .from('.hero-cta', { y: 30, opacity: 0, duration: 0.8 }, '-=0.4')
+            .from('.hero-image', { x: 60, opacity: 0, duration: 1.2, ease: 'power2.out' }, '-=0.8');
+
+        // Scroll-triggered fade-in for sections
+        document.querySelectorAll('.fade-target').forEach(el => {
+            gsap.from(el, {
+                y: 50,
+                opacity: 0,
+                duration: 1,
+                ease: 'power3.out',
                 scrollTrigger: {
-                    trigger: bar,
-                    start: "top 80%", // When the top of the bar hits 80% of the viewport
-                    toggleActions: "play none none none"
+                    trigger: el,
+                    start: 'top 85%',
+                    toggleActions: 'play none none none'
                 }
             });
         });
 
-        // Formspree Integration for Contact Form
+        // Skill bar animation on scroll
+        const skillBars = document.querySelectorAll('.skill-bar');
+        skillBars.forEach(bar => {
+            gsap.to(bar, {
+                width: bar.dataset.width + '%',
+                duration: 1.8,
+                ease: 'power3.out',
+                scrollTrigger: {
+                    trigger: bar.closest('.contact-card'),
+                    start: 'top 80%',
+                    toggleActions: 'play none none none'
+                }
+            });
+        });
+
+        // Counter animation
+        const counters = document.querySelectorAll('.counter');
+        counters.forEach(counter => {
+            const target = parseInt(counter.dataset.target);
+            ScrollTrigger.create({
+                trigger: counter.closest('.stat-card'),
+                start: 'top 85%',
+                onEnter: () => {
+                    let current = 0;
+                    const increment = Math.ceil(target / 60);
+                    const timer = setInterval(() => {
+                        current += increment;
+                        if (current >= target) {
+                            current = target;
+                            clearInterval(timer);
+                        }
+                        counter.textContent = current;
+                    }, 25);
+                },
+                once: true
+            });
+        });
+
+        // Portfolio cards staggered entrance
+        gsap.from('.portfolio-card', {
+            y: 60,
+            opacity: 0,
+            duration: 0.8,
+            stagger: 0.12,
+            ease: 'power3.out',
+            scrollTrigger: {
+                trigger: '#work .grid',
+                start: 'top 85%',
+                toggleActions: 'play none none none'
+            }
+        });
+
+        // Service cards staggered entrance
+        gsap.from('.service-card', {
+            y: 50,
+            opacity: 0,
+            duration: 0.8,
+            stagger: 0.1,
+            ease: 'power3.out',
+            scrollTrigger: {
+                trigger: '#services .grid',
+                start: 'top 85%',
+                toggleActions: 'play none none none'
+            }
+        });
+
+        // Stat cards staggered entrance
+        gsap.from('.stat-card', {
+            y: 30,
+            opacity: 0,
+            duration: 0.7,
+            stagger: 0.1,
+            ease: 'power3.out',
+            scrollTrigger: {
+                trigger: '.stat-card',
+                start: 'top 85%',
+                toggleActions: 'play none none none'
+            }
+        });
+
+        // ============================================
+        // SMOOTH SCROLL FOR NAV LINKS
+        // ============================================
+        document.querySelectorAll('nav a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+
+        // Active nav link highlighting
+        const sections = document.querySelectorAll('section[id]');
+        const navLinks = document.querySelectorAll('.nav-link');
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const top = section.offsetTop - 120;
+                if (window.scrollY >= top) {
+                    current = section.getAttribute('id');
+                }
+            });
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === '#' + current) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        // ============================================
+        // CONTACT FORM - FORMSPREE
+        // ============================================
         const contactForm = document.getElementById('contact-form');
-        const formSubmissionLoading = document.getElementById('form-submission-loading');
-        const submitFormButton = document.getElementById('submit-form-button');
+        const formLoading = document.getElementById('form-submission-loading');
+        const submitBtn = document.getElementById('submit-form-button');
+        const toast = document.getElementById('toast');
+        const toastMsg = document.getElementById('toast-message');
+
+        function showToast(message, type = 'success') {
+            toast.className = 'toast ' + type;
+            toastMsg.textContent = message;
+            const icon = toast.querySelector('.toast-icon i');
+            icon.className = type === 'success' ? 'fas fa-check-circle' : 'fas fa-exclamation-circle';
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 4000);
+        }
 
         contactForm.addEventListener('submit', async function(e) {
             e.preventDefault();
-            formSubmissionLoading.style.display = 'block'; // Show loading indicator
-            submitFormButton.disabled = true; // Disable button
+            formLoading.style.display = 'block';
+            submitBtn.disabled = true;
 
             const formData = new FormData(contactForm);
-
             try {
                 const response = await fetch(contactForm.action, {
                     method: 'POST',
                     body: formData,
-                    headers: {
-                        'Accept': 'application/json'
-                    }
+                    headers: { 'Accept': 'application/json' }
                 });
-
                 if (response.ok) {
-                    // Removed the message box call as per your request
-                    contactForm.reset(); // Clear the form
+                    showToast('Message sent successfully! I\'ll get back to you soon.', 'success');
+                    contactForm.reset();
                 } else {
                     const data = await response.json();
-                    if (data.errors) {
-                        console.error('Form submission errors:', data.errors.map(error => error.message).join(", "));
-                    } else {
-                        console.error('Oops! There was an error submitting your form.');
-                    }
+                    showToast(data.errors ? data.errors.map(e => e.message).join(', ') : 'Submission failed.', 'error');
                 }
             } catch (error) {
-                console.error('Error submitting form:', error);
+                showToast('Network error. Please try again.', 'error');
             } finally {
-                formSubmissionLoading.style.display = 'none'; // Hide loading indicator
-                submitFormButton.disabled = false; // Re-enable button
+                formLoading.style.display = 'none';
+                submitBtn.disabled = false;
             }
         });
 
-        // AI Draft Modal Logic
-        const aiDraftModal = document.getElementById('ai-draft-modal');
-        const openAiDraftButton = document.getElementById('open-ai-draft-modal');
-        const closeAiDraftButton = document.getElementById('close-ai-draft-modal');
-        const generateAiDraftButton = document.getElementById('generate-ai-draft');
-        const useAiDraftButton = document.getElementById('use-ai-draft');
-        const aiBusinessTypeInput = document.getElementById('ai-business-type');
-        const aiDesignNeedTextarea = document.getElementById('ai-design-need');
-        const aiGeneratedMessageTextarea = document.getElementById('ai-generated-message');
-        const aiDraftLoading = document.getElementById('ai-draft-loading');
-        const contactMessageTextarea = document.getElementById('contact-message');
-        const contactSubjectInput = document.getElementById('contact-subject');
+        // ============================================
+        // AI DRAFT MODAL
+        // ============================================
+        const modal = document.getElementById('ai-draft-modal');
+        const openModal = document.getElementById('open-ai-draft-modal');
+        const closeModal = document.getElementById('close-ai-draft-modal');
+        const genDraft = document.getElementById('generate-ai-draft');
+        const useDraft = document.getElementById('use-ai-draft');
+        const bizType = document.getElementById('ai-business-type');
+        const designNeed = document.getElementById('ai-design-need');
+        const genMsg = document.getElementById('ai-generated-message');
+        const draftLoading = document.getElementById('ai-draft-loading');
+        const contactMsg = document.getElementById('contact-message');
+        const contactSubj = document.getElementById('contact-subject');
 
-        openAiDraftButton.addEventListener('click', () => {
-            aiDraftModal.classList.add('show'); // Use 'show' class for opacity/visibility
-            aiDraftModal.querySelector('.modal-content').classList.add('show'); // Use 'show' class for transform/opacity
+        openModal.addEventListener('click', () => modal.classList.add('show'));
+        closeModal.addEventListener('click', () => {
+            modal.classList.remove('show');
+            bizType.value = '';
+            designNeed.value = '';
+            genMsg.value = '';
+        });
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) modal.classList.remove('show');
         });
 
-        closeAiDraftButton.addEventListener('click', () => {
-            aiDraftModal.classList.remove('show');
-            aiDraftModal.querySelector('.modal-content').classList.remove('show');
-            aiBusinessTypeInput.value = '';
-            aiDesignNeedTextarea.value = '';
-            aiGeneratedMessageTextarea.value = '';
-        });
-
-        generateAiDraftButton.addEventListener('click', async () => {
-            const businessType = aiBusinessTypeInput.value;
-            const designNeed = aiDesignNeedTextarea.value;
-
-            if (!businessType || !designNeed) {
-                console.error('Please fill in both fields to generate a draft.'); // Changed from showMessageBox
+        genDraft.addEventListener('click', async () => {
+            if (!bizType.value || !designNeed.value) {
+                showToast('Please fill in both fields first.', 'error');
                 return;
             }
+            draftLoading.style.display = 'block';
+            genMsg.value = '';
 
-            aiDraftLoading.style.display = 'block';
-            aiGeneratedMessageTextarea.value = '';
+            const prompt = `Draft a professional email message for a graphic designer. The client's business/industry is "${bizType.value}" and their design need is "${designNeed.value}". The email should be polite, concise, and clearly state the client's interest in collaborating, asking about availability and next steps. Begin with "Subject:" followed by a subject line.`;
 
-            const prompt = `Draft a professional email message for a graphic designer. The client's business/industry is "${businessType}" and their design need is "${designNeed}". The email should be polite, concise, and clearly state the client's interest in collaborating, asking about availability and next steps. Suggest a subject line.`;
-
-            let chatHistory = [];
-            chatHistory.push({ role: "user", parts: [{ text: prompt }] });
-            const payload = { contents: chatHistory };
-            const apiKey = ""; 
+            const apiKey = '';
             const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`;
 
             try {
                 const response = await fetch(apiUrl, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
+                    body: JSON.stringify({
+                        contents: [{ role: 'user', parts: [{ text: prompt }] }]
+                    })
                 });
                 const result = await response.json();
-                
-                if (result.candidates && result.candidates.length > 0 &&
-                    result.candidates[0].content && result.candidates[0].content.parts &&
-                    result.candidates[0].content.parts.length > 0) {
+                if (result.candidates && result.candidates[0]?.content?.parts?.[0]?.text) {
                     const text = result.candidates[0].content.parts[0].text;
-                    
-                    const subjectMatch = text.match(/Subject:\s*(.*)\n/i);
-                    const generatedSubject = subjectMatch ? subjectMatch[1].trim() : 'Design Collaboration Inquiry';
-                    const generatedMessage = text.replace(/Subject:.*\n/, '').trim();
-
-                    aiGeneratedMessageTextarea.value = generatedMessage;
-                    aiGeneratedMessageTextarea.dataset.generatedSubject = generatedSubject;
+                    const match = text.match(/Subject:\s*(.*)/i);
+                    const subject = match ? match[1].trim() : 'Design Collaboration Inquiry';
+                    const body = text.replace(/Subject:.*\n?/i, '').trim();
+                    genMsg.value = body;
+                    genMsg.dataset.generatedSubject = subject;
                 } else {
-                    console.error('Failed to generate draft. Please try again.'); // Changed from showMessageBox
+                    showToast('Failed to generate draft. Try again.', 'error');
                 }
-            } catch (error) {
-                console.error('Error calling Gemini API:', error);
+            } catch (err) {
+                showToast('API error. Check your connection.', 'error');
             } finally {
-                aiDraftLoading.style.display = 'none';
+                draftLoading.style.display = 'none';
             }
         });
 
-        useAiDraftButton.addEventListener('click', () => {
-            const generatedMessage = aiGeneratedMessageTextarea.value;
-            const generatedSubject = aiGeneratedMessageTextarea.dataset.generatedSubject || '';
-
-            if (generatedMessage) {
-                contactMessageTextarea.value = generatedMessage;
-                contactSubjectInput.value = generatedSubject;
-                aiDraftModal.classList.remove('show');
-                aiDraftModal.querySelector('.modal-content').classList.remove('show');
-                console.log('Draft copied to form!'); // Changed from showMessageBox
+        useDraft.addEventListener('click', () => {
+            if (genMsg.value) {
+                contactMsg.value = genMsg.value;
+                contactSubj.value = genMsg.dataset.generatedSubject || 'Design Inquiry';
+                modal.classList.remove('show');
+                showToast('Draft copied to form!', 'success');
             } else {
-                console.error('No draft to use. Please generate one first.'); // Changed from showMessageBox
+                showToast('Generate a draft first.', 'error');
             }
         });
     </script>
 </body>
 </html>
-\
